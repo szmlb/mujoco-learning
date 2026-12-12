@@ -1,7 +1,7 @@
 """First steps with mujoco.batch: many cart-poles stepped on a thread pool.
 
 Run from the repository root:
-    uv run python 04_cpu_parallel/01_batch_basics.py
+    python 04_cpu_parallel/01_batch_basics.py
 """
 
 import sys

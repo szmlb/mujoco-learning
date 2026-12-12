@@ -1,7 +1,7 @@
 """Load a model and inspect mjModel / mjData.
 
 Run from the repository root:
-    uv run python 01_basics/01_model_and_data.py
+    python 01_basics/01_model_and_data.py
 """
 
 import sys

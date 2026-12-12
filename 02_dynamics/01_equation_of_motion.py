@@ -3,7 +3,7 @@
     M(q) qacc + c(q, qvel) = tau_act + tau_passive + tau_constraint
 
 Run from the repository root:
-    uv run python 02_dynamics/01_equation_of_motion.py
+    python 02_dynamics/01_equation_of_motion.py
 """
 
 import sys

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export MUJOCO_GL="${MUJOCO_GL:-osmesa}"
-PYTHON="${PYTHON:-uv run python}"
+PYTHON="${PYTHON:-conda run --no-capture-output -n ai python}"
 for f in 01_basics/*.py 02_dynamics/*.py 04_cpu_parallel/*.py; do
   echo "### ${f}"
   ${PYTHON} "${f}"

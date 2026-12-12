@@ -4,7 +4,7 @@ For the pole tip site E expressed in the world frame W,
     {}^W v_E = {}^W J_E(q) qvel.
 
 Run from the repository root:
-    uv run python 02_dynamics/02_jacobian.py
+    python 02_dynamics/02_jacobian.py
 """
 
 import sys

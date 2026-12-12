@@ -1,0 +1,103 @@
+# ROADMAP
+
+本レポジトリの進め方と引き継ぎのためのメモである。ローカル環境の Claude Code で作業を続ける際は、まずこのファイルと [CLAUDE.md](CLAUDE.md)（執筆ルール）を読む。
+
+## 1. 目的
+
+MuJoCo とその周辺ツールを、解説とサンプルコードで深く理解する。特に次の 2 点に重点を置く。
+
+- 並列シミュレーション：CPU の `mujoco.batch`（旧 mjbatch）と、GPU の MJX / MuJoCo Warp
+- 並列シミュレーションに基づく強化学習
+
+## 2. 執筆ルール（要約）
+
+詳細は [CLAUDE.md](CLAUDE.md) に従う。
+
+- 各章の README.md は日本語の「である調」で書く。会話は「ですます調」とする。
+- コード中のコメントと docstring は英語で書く。
+- アイコンや絵文字は使わない。
+- 数式は LaTeX で書く。座標系は ${}^A X_B$（左上が基準座標系、右下が対象の座標系）、点の間のベクトルは ${}^A p_{B \rightarrow C}$ と書く。
+- サンプルはレポジトリのルートから、conda の `ai` 環境で `python <chapter>/<file>.py`（または `conda run -n ai python ...`）として実行する。図は `outputs/`（git 管理外）に保存する。
+- 解説に載せる数値（速度、成功率など）は、実際に実行した結果だけを書く。実行環境（CPU コア数、GPU の型番）も併記する。
+- MuJoCo の API やバージョンに関する記述は、公式の changelog とドキュメントで確認してから書く。
+
+## 3. 進捗（2026-12-12 時点）
+
+| 章 | 状態 | 備考 |
+| --- | --- | --- |
+| 00_setup | 完了 | conda の `ai` 環境（2026-12-13 に uv から移行）、パッケージ構成（4.0 で分割）、描画、GPU の準備 |
+| 01_basics | 完了 | `mjModel` / `mjData`、積分器とエネルギー、オフスクリーン描画 |
+| 02_dynamics | 完了 | 運動方程式の照合、`mj_inverse`、`mj_jacSite` と有限差分 |
+| 03_control | 未着手 | README に予定のみ |
+| 04_cpu_parallel | 完了 | `mujoco.batch` の基本、決定性、スループット、ドメインランダム化、予測サンプリング |
+| 05_gpu_parallel | 未着手 | README に予定のみ。NVIDIA GPU が必要 |
+| 06_rl（前半、CPU） | 完了 | batch 環境、PyTorch の PPO、評価、頑健性 |
+| 06_rl（後半、GPU） | 未着手 | MuJoCo Playground。NVIDIA GPU が必要 |
+| 07_ecosystem | 未着手 | README に予定のみ |
+
+CPU の章は、クラウド環境（4 コア、GPU なし、MuJoCo 4.1.0、Python 3.12）で全サンプルの実行を確認済みである。
+
+2026-12-13 に、ローカルのワークステーション（Intel Core i7-14700F、20 コア 28 スレッド、RTX 5070、conda の `ai` 環境：MuJoCo 4.1.0、Python 3.12、torch 2.10.0+cu128、gymnasium 1.2.3）でも CPU の全サンプル（`scripts/run_cpu_samples.sh`）と 06 章前半（`01_check_envs.py`、`02_train_ppo.py`、`03_evaluate.py`）の実行を確認した。PPO の学習（$3 \times 10^6$ ステップ）は 43 s（うちシミュレーション 3.9 s、ニューラルネット 34.0 s）、評価の成功率は 100 % であった。
+
+## 4. 残りの章の進め方と順番
+
+次の順に進める。GPU の章（5、6 番目）は **ローカルの NVIDIA GPU で実行** して結果を確認する。
+
+### 4.1 03_control（CPU）
+
+02 章の運動方程式を使う制御則を、`pendulum.xml` と `cartpole.xml`、必要ならより自由度の多いモデルで実装する。
+
+1. 関節空間の PD 制御と重力補償（`qfrc_bias` の利用）
+2. 計算トルク法 $\tau = M(q)(\ddot{q}_d + K_d \dot{e} + K_p e) + c(q, \dot{q})$。`mj_fullM` と `mj_inverse` の 2 通りで実装して比較する
+3. 操作空間制御。${}^W J_E$ と $\Lambda = (J M^{-1} J^\top)^{-1}$ を使う。2 リンク以上のアームのモデルを `models/` に追加する
+4. MuJoCo のアクチュエータ（`motor`, `position`, `velocity`, `general`）と、制御則を MJCF 側と Python 側のどちらに置くかの整理
+
+### 4.2 07_ecosystem の一部（CPU）
+
+03 章で実在ロボットのモデルを使いたくなった時点で、MuJoCo Menagerie と `MjSpec`（Python からのモデル編集）を先に扱ってよい。MuJoCo Studio、`mujoco.sysid`、`mujoco.minimize`、USD エクスポートは後回しでよい。
+
+### 4.3 05_gpu_parallel（GPU）
+
+1. `ai` 環境に `mujoco-mjx[warp]` と `playground` を入れる。先に `pip install --dry-run` で、jax の CUDA 版が持ち込む nvidia-* のライブラリが torch（cu128）と衝突しないかを確かめる。CUDA ドライバと GPU の型番を README に記録する
+2. MJX-JAX（`impl='jax'`）と MJX-Warp（`impl='warp'`）で同じモデルを `jax.vmap` / `jax.jit` により並列化する。Warp では `make_data` に `naconmax` と `njmax` が必要である
+3. MuJoCo Warp を直接使う方法との違いを整理する
+4. 04 章の `03_throughput.py` と同じモデル（`cartpole.xml`, `box_pile.xml`）で、並列数を変えて CPU（`mujoco.batch`）との速度を比較し、損益分岐点を示す
+5. MJX-JAX でのみ可能な自動微分の例（例えば、軌道の終端誤差の勾配を用いた最適化）
+
+### 4.4 06_rl 後半（GPU）
+
+1. 06 章前半と同じ振り上げ課題を MuJoCo Playground の環境として定義する
+2. Playground の PPO（Brax）で、数千環境を GPU で並列に学習させる。CPU 版（約 70 s、$3 \times 10^6$ ステップ）と、学習時間と到達性能を比較する
+3. 06 章前半で確認したボトルネック（CPU ではニューラルネットが計算時間の大半を占める）が、GPU での一体化によりどう変わるかを考察する
+4. Menagerie のロボット（例えば四脚ロボット）で Playground の既存タスクを動かす
+5. sim-to-real に向けた論点（ドメインランダム化、観測ノイズ、遅延、`mujoco.sysid` による同定）を整理する
+
+### 4.5 07_ecosystem の残り
+
+MuJoCo Studio、`mujoco.sysid`、`mujoco.minimize`、USD エクスポートを扱う。
+
+## 5. ここまでに分かった注意点
+
+- `mujoco.batch` は MuJoCo 3.17.0（2026-10-22）で追加された。C API は `mujoco/mjbatch.h` である。
+- `Batch.step` の後の派生量（センサ値など）は、最後の積分前の状態に対応する。積分後の状態に合わせるには `step(..., stage=mjSTAGE_VEL)` か `forward(stage=...)` を使う。`step(nstep=0)` はエラーになる。
+- `Batch.expanded` はメソッドである（`expanded(name)`）。`body_mass` などを `expand` で変えた後は `set_const()` を呼ぶ。
+- `mj_fullM` の引数は 3.10.0 から `(m, d, dst)` であり、`mjData.qM` は 3.11.0 で削除された（`mjData.M` を使う）。
+- 4.0.0 で pip パッケージが `mujoco-core` / `mujoco-studio` / `mujoco` に分割された。3.x から `pip install` で上書きすると `mujoco-core` のファイルが消えることがある（修復手順は 00_setup）。
+- 4.x で `mjNEQDATA` が 11 から 12 になった。`MjSpec.add_equality(data=...)` の長さは `mujoco.mjNEQDATA` で決める。
+- 画面のない Linux では `MUJOCO_GL=osmesa`（要 `libosmesa6`）または `egl` を使う。
+- PyTorch の小さなネットワークを CPU で使う場合は `torch.set_num_threads(1)` とし、CPU は `mujoco.batch` のスレッドに回す。
+
+## 6. 作業手順
+
+1. 新しい章に取りかかる前に、公式の changelog とドキュメントで、使う API の現状を確認する。
+2. サンプルを書いて実行し、数値と図を確認してから README を書く。
+3. CPU の章を変更したら `bash scripts/run_cpu_samples.sh` で全体を確認する。
+4. 章が完了したら、本ファイルの「3. 進捗」と、トップの README.md の章構成表を更新する。
+
+## 7. 参考資料
+
+- [MuJoCo Documentation](https://mujoco.readthedocs.io/en/stable/)、[Changelog](https://mujoco.readthedocs.io/en/stable/changelog.html)
+- [MuJoCo Python: batch](https://mujoco.readthedocs.io/en/stable/python.html#batch)
+- [MuJoCo XLA (MJX)](https://mujoco.readthedocs.io/en/stable/mjx.html)、[MuJoCo Warp](https://mujoco.readthedocs.io/en/stable/mjwarp)
+- [MuJoCo Playground](https://github.com/google-deepmind/mujoco_playground)、[MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie)
+- [mjbatch](https://github.com/kevinzakka/mjbatch)

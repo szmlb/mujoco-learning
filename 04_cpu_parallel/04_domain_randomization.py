@@ -5,7 +5,7 @@ same open-loop control is applied to all of them. The spread of the resulting
 trajectories shows how sensitive the system is to model errors.
 
 Run from the repository root:
-    uv run python 04_cpu_parallel/04_domain_randomization.py
+    python 04_cpu_parallel/04_domain_randomization.py
 """
 
 import sys

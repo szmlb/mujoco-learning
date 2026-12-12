@@ -4,7 +4,7 @@ Throughput is reported in simulation steps per second summed over all
 simulations. Results depend strongly on the model, nsim and the CPU.
 
 Run from the repository root:
-    uv run python 04_cpu_parallel/03_throughput.py [--model box_pile.xml]
+    python 04_cpu_parallel/03_throughput.py [--model box_pile.xml]
 """
 
 import argparse

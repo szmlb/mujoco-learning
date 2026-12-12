@@ -6,7 +6,7 @@ and the best sequence becomes the new nominal (Howell et al., 2022,
 "Predictive Sampling: Real-time Behaviour Synthesis with MuJoCo").
 
 Run from the repository root:
-    uv run python 04_cpu_parallel/05_predictive_sampling.py
+    python 04_cpu_parallel/05_predictive_sampling.py
 """
 
 import sys

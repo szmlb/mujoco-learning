@@ -20,10 +20,12 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 | [03_control](03_control/) | PD 制御、計算トルク法、操作空間制御 | CPU | 予定 |
 | [04_cpu_parallel](04_cpu_parallel/) | `mujoco.batch` による CPU 並列化 | CPU | 作成済み |
 | [05_gpu_parallel](05_gpu_parallel/) | MJX（JAX / Warp）と MuJoCo Warp | NVIDIA GPU | 予定 |
-| [06_rl](06_rl/) | 強化学習（CPU の batch 環境から GPU の Playground まで） | CPU / GPU | 予定 |
+| [06_rl](06_rl/) | 強化学習（CPU の batch 環境と PPO、GPU の Playground） | CPU / GPU | CPU 部分は作成済み |
 | [07_ecosystem](07_ecosystem/) | Menagerie、MuJoCo Studio など周辺ツール | CPU | 予定 |
 
 [models/](models/) には全章で共通に使う MJCF モデルを置く。
+
+今後の進め方と進捗は [ROADMAP.md](ROADMAP.md) にまとめている。
 
 ## 並列化の全体像
 
@@ -37,8 +39,8 @@ MuJoCo で多数のシミュレーションを同時に動かす手段は、現�
 ## 使い方
 
 ```bash
-uv sync                      # base dependencies (mujoco, numpy, matplotlib, pillow)
-uv run python 01_basics/01_model_and_data.py
+conda activate ai             # see 00_setup
+python 01_basics/01_model_and_data.py
 bash scripts/run_cpu_samples.sh   # run every CPU sample as a smoke test
 ```
 

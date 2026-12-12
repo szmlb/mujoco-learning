@@ -22,5 +22,3 @@ gpu = [
     "playground",
 ]
 
-[tool.uv]
-package = false

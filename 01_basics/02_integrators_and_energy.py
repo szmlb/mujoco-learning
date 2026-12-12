@@ -1,7 +1,7 @@
 """Compare integrators on a frictionless pendulum by tracking energy drift.
 
 Run from the repository root:
-    uv run python 01_basics/02_integrators_and_energy.py
+    python 01_basics/02_integrators_and_energy.py
 """
 
 import sys

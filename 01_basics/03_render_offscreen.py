@@ -1,7 +1,7 @@
 """Render frames offscreen and save a short GIF.
 
 On a headless Linux machine set MUJOCO_GL=egl (GPU) or MUJOCO_GL=osmesa (CPU):
-    MUJOCO_GL=osmesa uv run python 01_basics/03_render_offscreen.py
+    MUJOCO_GL=osmesa python 01_basics/03_render_offscreen.py
 For an interactive window use `python -m mujoco.viewer --mjcf=models/cartpole.xml`.
 """
 

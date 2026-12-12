@@ -3,7 +3,7 @@
 The result must not depend on the number of threads.
 
 Run from the repository root:
-    uv run python 04_cpu_parallel/02_determinism.py
+    python 04_cpu_parallel/02_determinism.py
 """
 
 import sys
