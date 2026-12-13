@@ -30,7 +30,7 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 | 02_dynamics | 完了 | 運動方程式の照合、`mj_inverse`、`mj_jacSite` と有限差分 |
 | 03_control | 完了 | PD と重力補償、計算トルク法（`mj_fullM` / `mj_inverse`）、操作空間制御（3 リンクアーム `arm3.xml`）、アクチュエータと陰的積分、`gravcomp`。2026-12-13 にローカルで実行を確認 |
 | 04_cpu_parallel | 完了 | `mujoco.batch` の基本、決定性、スループット、ドメインランダム化、予測サンプリング |
-| 05_gpu_parallel | 未着手 | README に予定のみ。NVIDIA GPU が必要 |
+| 05_gpu_parallel | 完了 | MJX（JAX / Warp）と MuJoCo Warp 直接 API、`mujoco.batch` との速度比較・損益分岐点、MJX-JAX 自動微分。2026-12-13 に RTX 5070 で全サンプルの実行を確認 |
 | 06_rl（前半、CPU） | 完了 | batch 環境、PyTorch の PPO、評価、頑健性 |
 | 06_rl（後半、GPU） | 未着手 | MuJoCo Playground。NVIDIA GPU が必要 |
 | 07_ecosystem | 未着手 | README に予定のみ |
@@ -89,6 +89,10 @@ MuJoCo Studio、`mujoco.sysid`、`mujoco.minimize`、USD エクスポートを�
 - Python で計算した PD の `ctrl` は陰的積分の対象にならない。高い速度ゲインは `position` / `velocity` アクチュエータとして MJCF に書き、`implicitfast` を使う。
 - 画面のない Linux では `MUJOCO_GL=osmesa`（要 `libosmesa6`）または `egl` を使う。
 - PyTorch の小さなネットワークを CPU で使う場合は `torch.set_num_threads(1)` とし、CPU は `mujoco.batch` のスレッドに回す。
+- MJX-Warp（`impl='warp'`）の `mjx.make_data` / `mjx.put_data` は、第 1 引数に `mjx.Model` ではなくホスト側の `mujoco.MjModel` を受け取り、`naconmax`（全ワールド合計の最大接触数）と `njmax`（1 ワールドあたりの最大制約行数）の指定が必要である。
+- JAX（XLA の BFC アロケータ）と Warp は、OOM の後も同じプロセス内で GPU メモリを確保したままになる。並列数を増やす掃引で OOM を起こしうる計測は、（モデル, impl）ごとに子プロセスで実行する（`05_gpu_parallel/03_throughput_gpu.py` の `--worker`）。
+- JAX と Warp を同一プロセスで併用する際は、`jax` のインポート前に `XLA_PYTHON_CLIENT_PREALLOCATE=false` を設定しないと、XLA が VRAM の大半を事前確保して Warp 側が OOM になりやすい。
+- MJX-JAX のリバースモード自動微分（`jax.grad`）は、`solver.solve` 内の `jax.lax.while_loop` を微分できないため、関節可動域や接触を含むモデル（`m.opt.iterations > 1`）では `ValueError` になる。MJX-Warp も JAX FFI 境界に JVP/VJP が未定義のため `jax.grad` 不可である。
 
 ## 6. 作業手順
 
