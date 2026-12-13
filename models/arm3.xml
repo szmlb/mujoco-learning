@@ -1,5 +1,5 @@
 <!-- Planar 3-link arm in the x-z plane. Hinge axes are +y, gravity acts along -z.
-     Torque motors only: the control laws live in Python (chapter 03). -->
+     Torque motors only: the control laws live in Python (chapter 04). -->
 <mujoco model="arm3">
   <option timestep="0.001" integrator="implicitfast"/>
 

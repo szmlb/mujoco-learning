@@ -11,18 +11,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Chapter 06 (CPU-side RL).
+# Chapter 07 (CPU-side RL).
 rl = [
     "gymnasium>=1.0",
     "torch>=2.4",
 ]
-# Chapter 05 and the GPU part of chapter 06. Requires an NVIDIA GPU.
+# Chapter 06 and the GPU part of chapter 07. Requires an NVIDIA GPU.
 gpu = [
     "mujoco-mjx[warp]>=4.1.0",
     "playground",
     "jax[cuda12]",
 ]
-# Chapter 07 (Menagerie, sysid, USD export).
+# Chapter 08 (Menagerie, sysid, USD export).
 ecosystem = [
     "mujoco[sysid,usd]>=4.1.0",
     "mujoco-menagerie",
