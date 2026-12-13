@@ -17,7 +17,7 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 | [00_setup](00_setup/) | 環境構築 | CPU | 作成済み |
 | [01_basics](01_basics/) | `mjModel` と `mjData`、積分器、オフスクリーン描画 | CPU | 作成済み |
 | [02_dynamics](02_dynamics/) | 運動方程式、逆動力学、ヤコビアン | CPU | 作成済み |
-| [03_control](03_control/) | PD 制御、計算トルク法、操作空間制御 | CPU | 予定 |
+| [03_control](03_control/) | PD 制御、計算トルク法、操作空間制御、アクチュエータ | CPU | 作成済み |
 | [04_cpu_parallel](04_cpu_parallel/) | `mujoco.batch` による CPU 並列化 | CPU | 作成済み |
 | [05_gpu_parallel](05_gpu_parallel/) | MJX（JAX / Warp）と MuJoCo Warp | NVIDIA GPU | 予定 |
 | [06_rl](06_rl/) | 強化学習（CPU の batch 環境と PPO、GPU の Playground） | CPU / GPU | CPU 部分は作成済み |

@@ -28,7 +28,7 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 | 00_setup | 完了 | conda の `ai` 環境（2026-12-13 に uv から移行）、パッケージ構成（4.0 で分割）、描画、GPU の準備 |
 | 01_basics | 完了 | `mjModel` / `mjData`、積分器とエネルギー、オフスクリーン描画 |
 | 02_dynamics | 完了 | 運動方程式の照合、`mj_inverse`、`mj_jacSite` と有限差分 |
-| 03_control | 未着手 | README に予定のみ |
+| 03_control | 完了 | PD と重力補償、計算トルク法（`mj_fullM` / `mj_inverse`）、操作空間制御（3 リンクアーム `arm3.xml`）、アクチュエータと陰的積分、`gravcomp`。2026-12-13 にローカルで実行を確認 |
 | 04_cpu_parallel | 完了 | `mujoco.batch` の基本、決定性、スループット、ドメインランダム化、予測サンプリング |
 | 05_gpu_parallel | 未着手 | README に予定のみ。NVIDIA GPU が必要 |
 | 06_rl（前半、CPU） | 完了 | batch 環境、PyTorch の PPO、評価、頑健性 |
@@ -84,6 +84,9 @@ MuJoCo Studio、`mujoco.sysid`、`mujoco.minimize`、USD エクスポートを�
 - `mj_fullM` の引数は 3.10.0 から `(m, d, dst)` であり、`mjData.qM` は 3.11.0 で削除された（`mjData.M` を使う）。
 - 4.0.0 で pip パッケージが `mujoco-core` / `mujoco-studio` / `mujoco` に分割された。3.x から `pip install` で上書きすると `mujoco-core` のファイルが消えることがある（修復手順は 00_setup）。
 - 4.x で `mjNEQDATA` が 11 から 12 になった。`MjSpec.add_equality(data=...)` の長さは `mujoco.mjNEQDATA` で決める。
+- 制御則で `qfrc_bias` や `M` を使うときは、`mj_step1` → `ctrl` の設定 → `mj_step2` とする。`mj_step` の後のこれらの値は積分前の状態のものである。この分割は RK4 では使えない。
+- `mj_solveM(m, d, x, y)` は `y` の各行を右辺として解き、`x`, `y` は C 連続でなければならない（転置ビューを渡すと TypeError）。
+- Python で計算した PD の `ctrl` は陰的積分の対象にならない。高い速度ゲインは `position` / `velocity` アクチュエータとして MJCF に書き、`implicitfast` を使う。
 - 画面のない Linux では `MUJOCO_GL=osmesa`（要 `libosmesa6`）または `egl` を使う。
 - PyTorch の小さなネットワークを CPU で使う場合は `torch.set_num_threads(1)` とし、CPU は `mujoco.batch` のスレッドに回す。
 

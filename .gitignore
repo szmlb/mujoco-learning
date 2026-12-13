@@ -5,3 +5,4 @@ outputs/
 *.mp4
 *.png
 uv.lock.bak
+MUJOCO_LOG.TXT
