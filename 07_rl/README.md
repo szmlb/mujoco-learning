@@ -1,6 +1,6 @@
 # 07_rl：並列シミュレーションと強化学習
 
-本章の前半（CPU）では、`mujoco.batch` でベクトル化した環境を自作し、PyTorch で最小構成の PPO を実装して、台車と振り子の振り上げを学習する。後半（GPU）では MuJoCo Playground と Brax PPO による大規模並列学習、計算時間の内訳、Unitree Go1 の歩行学習、および sim-to-real の論点を扱う。
+本章の前半（CPU）では、`mujoco.batch` でベクトル化した環境を自作し、PyTorch で最小構成の PPO を実装して、台車と振り子の振り上げを学習する。後半（GPU）では MuJoCo Playground と Brax PPO による大規模並列学習、計算時間の内訳、Unitree Go1 および Unitree G1 の歩行学習、および sim-to-real の論点を扱う。
 
 ```bash
 pip install -e ".[rl]"                          # gymnasium and torch (see 00_setup)
@@ -14,6 +14,7 @@ python 07_rl/06_train_ppo_gpu.py                 # GPU Brax PPO sweep (3M steps)
 python 07_rl/07_evaluate_gpu.py                  # Playground + CPU policy transfer eval
 python 07_rl/08_time_breakdown_gpu.py            # GPU env vs policy vs SGD breakdown
 MUJOCO_GL=egl python 07_rl/09_go1_playground.py  # Go1JoystickFlatTerrain (200M steps)
+MUJOCO_GL=egl python 07_rl/10_g1_playground.py  # G1JoystickFlatTerrain (200M steps)
 ```
 
 ## 1. 課題の定義
@@ -253,6 +254,48 @@ MuJoCo Menagerie の四脚ロボット Unitree Go1 を用いた Playground の�
 
 ![Go1 walking rollout](../media/07_rl/07_go1.gif)
 
+### 7.7 ヒューマノイドの学習：Unitree G1（`10_g1_playground.py`）
+
+続いて、MuJoCo Menagerie のヒューマノイドロボット Unitree G1 を用いる Playground の `G1JoystickFlatTerrain` を、`locomotion_params.brax_ppo_config("G1JoystickFlatTerrain")` の標準設定（$2 \times 10^8$ ステップ、`num_envs = 8192`、`impl = "warp"`）で学習した（RTX 5070 12 GB 上で `num_envs = 8192` を減らさずに実行できた）。`Go1JoystickFlatTerrain` と共通する学習・描画処理は [`playground_locomotion.py`](playground_locomotion.py) にまとめている。なお、`g1_mjx` は `iterations = 3`、`ls_iterations = 5` を用いるため、Go1 と同様に MuJoCo Warp が毎ステップ未収束警告を出す。`10_g1_playground.py` でも `opt._impl.warn_overflow = 0` で抑止している。
+
+#### 課題の定義（`G1JoystickFlatTerrain`）
+
+環境定義（`mujoco_playground/_src/locomotion/g1/joystick.py` および `randomize.py`）の構成は以下のとおりである。
+
+- **モデルと時間刻み**：自由関節（6 自由度）＋駆動関節 29 自由度（両脚 $6 \times 2$、腰 3、両腕 $7 \times 2$）で $n_q = 36, n_v = 35, n_u = 29$。物理刻み `sim_dt = 0.002 s`、制御周期 `ctrl_dt = 0.02 s`（1 制御ステップあたり 10 サブステップ）、`naconmax = 65536`、`njmax = 90` である。
+- **観測（非対称 Actor-Critic）**：方策側の `state` は **103 次元**（骨盤の局所並進速度 3、ジャイロ 3、重力ベクトル 3、速度指令 $[v_x, v_y, \omega_z]$ 3、既定姿勢 `knees_bent` からの関節角偏差 29、関節角速度 29、前回行動 29、歩行位相 $\cos/\sin$ 4 で、いずれも一様ノイズ付き）。価値関数側の `privileged_state` は **216 次元**（`state` 103 次元に加え、ノイズなしのジャイロ・加速度計・重力・局所/世界並進・角速度 15、ノイズなし関節角・速度 58、骨盤高さ 1、アクチュエータ力 29、両足接地フラグ 2、両足先世界速度 6、滞空時間 2）。
+- **行動と PD アクチュエータ**：行動 $a \in \mathbb{R}^{29}$ は既定姿勢 `knees_bent` からの目標関節角オフセットとして $q_{\mathrm{target}} = q_{\mathrm{default}} + 0.5\,a$（`action_scale = 0.5`）に変換され、MJCF 側の `position` アクチュエータ（腰・股・膝・肩・肘は `kp = 75`、足首ピッチは `kp = 20`、足首ロールと手首は `kp = 2`、関節粘性は XML の `<joint damping>` 側で付与）の `ctrl` に渡される。
+- **報酬項**：目標速度追従（`tracking_lin_vel = 1.0`, `tracking_ang_vel = 0.75`, $\sigma = 0.25$）、歩容と足先（`feet_air_time = 2.0`, `feet_phase = 1.0` で位相に応じた目標足上げ高さ `0.15 m` に追従、`feet_slip = -0.25`）、姿勢維持（`orientation = -2.0` で胴体の上向きとわずかな前傾 `[0.073, 0, 1]` を誘導、`ang_vel_xy = -0.15`, `joint_deviation_hip = -0.25`, `joint_deviation_knee = -0.1`, `dof_pos_limits = -1.0`, `pose = -0.1`）、安全性・接触（`termination = -100.0`, `collision = -0.1` で手と大腿の自己衝突を抑制、`contact_force = -0.01` で $500\,\mathrm{N}$ 超の床反力を抑制、`stand_still = -1.0`）の加重和に `dt = 0.02` を掛ける。
+- **終了条件（termination）**：胴体が横転・転倒（`get_gravity(data, "torso")[-1] < 0`）、両足同士または足と脛の自己衝突（`right_foot_left_foot`, `left_foot_right_shin`, `right_foot_left_shin`）、あるいは `qpos`/`qvel` の `NaN` 発生。
+- **ドメインランダム化と外乱**：`g1.randomize.domain_randomize` が並列環境ごとに床・足の摩擦係数（$\mathcal{U}(0.4, 1.0)$）、関節摩擦損失（$\times\mathcal{U}(0.5, 2.0)$）、アーマチュア（$\times\mathcal{U}(1.0, 1.05)$）、全リンク質量（$\times\mathcal{U}(0.9, 1.1)$）、胴体追加質量（$+\mathcal{U}(-1.0, 1.0)\,\mathrm{kg}$）、初期関節角 `qpos0`（$+\mathcal{U}(-0.05, 0.05)$）を揺らす。さらに G1 ではエピソード中に 5〜10 s 間隔で速度外乱（`push_config.enable = True`, $0.1\text{〜}2.0\,\mathrm{m/s}$）が加わる（Go1 の平坦課題では `pert_config.enable = False`）。
+
+#### Go1 と比べて二足歩行が難しい理由と計算負荷の違い
+
+1. **支持多角形の狭さと動的安定性**：四脚の Go1 は 2〜4 脚が接地して重心周りの静的な余裕が大きいのに対し、二足の G1 は片脚支持期に支持基底面が足裏 1 枚分に限られ、本質的に倒立振子として絶えず重心移動と着地位置でバランスをとる必要がある（転倒ペナルティ `-100.0`、胴体姿勢 `-2.0`）。
+2. **高自由度・自己衝突・歩行位相**：駆動関節が 12 から 29 に増え、腕や腰の振れを含めて協調させつつ両脚・手と腿の自己衝突を避ける必要がある。また `phase`（$1.25\text{〜}1.5\,\mathrm{Hz}$ の左右逆相クロック）と `feet_phase` によって遊脚期と立脚期のリズムを与えている。
+3. **1 ステップあたりの物理計算負荷**：`sim_dt = 0.002 s`（制御 1 ステップあたり 10 サブステップ、Go1 の 2 倍）、ソルバ反復 `iterations = 3`（Go1 の 3 倍）、$n_v = 35$（Go1 の約 2 倍）、制約上限 `njmax = 90`（Go1 の 2.25 倍）とメッシュ/カプセル衝突判定のため、同じ 8,192 並列でもスループットは Go1 の約 1/30 になる。
+
+#### Go1 vs G1 の実測比較（RTX 5070 12 GB、`impl="warp"`、`num_envs = 8192`）
+
+| 項目 | Unitree Go1（`09_go1_playground.py`） | Unitree G1（`10_g1_playground.py`） |
+| --- | ---: | ---: |
+| 自由度（$n_q / n_v / n_u$） | $19 / 18 / 12$ | $36 / 35 / 29$ |
+| 観測次元（`state` / `privileged_state`） | $48 / 123$ | $103 / 216$ |
+| `sim_dt` / `iterations` | $0.004\,\mathrm{s}$ / $1$ | $0.002\,\mathrm{s}$ / $3$ |
+| 実ステップ数 | 206,438,400 | 202,342,400 |
+| 定常スループット [steps/s] | 約 584 万（5,714,475〜5,844,699） | 約 19.0 万（187,677〜190,893） |
+| 総壁時計時間（うち学習本体） | 407.7 s（373.0 s） | 1197.7 s（1086.7 s） |
+| 非学習時間（初期評価 JIT＋評価20回等） | 34.7 s | 110.9 s（初回評価 JIT 18.9 s、初回学習エポックに訓練 JIT 約 16.9 s 含む） |
+| 最終評価リターン | $28.42 \pm 2.15$ | $14.29 \pm 8.13$ |
+
+学習開始直後は転倒ペナルティにより評価リターンが $-6.22 \pm 1.88$ から始まり、約 4,000 万ステップで正に転じ、2 億ステップ（202,342,400 ステップ）で $14.29 \pm 8.13$（最高 $14.61 \pm 8.99$）に達した（総実行時間 1197.7 s $\approx$ 20.0 分）。同じ設定で再実行すると最終評価リターンは $13.91 \pm 8.86$、総実行時間は 1197.3 s であった。GPU 上の学習は同じシードでも実行ごとにわずかに変わる（[docs/roadmap.md](../docs/roadmap.md)）。
+
+![G1 learning curve](../media/07_rl/07_g1_curve.png)
+
+学習済み方策に前進指令（$v_x = 0.5\,\mathrm{m/s},\ v_y = 0,\ \omega_z = 0$、環境の指令範囲 `lin_vel_x = [-1.0, 1.0]` 内）を与えて 200 ステップ（4.0 s）決定的ロールアウトを実行したところ、早期終了（転倒・自己衝突）なしで $1.91\,\mathrm{m}$（平均約 $0.48\,\mathrm{m/s}$、$[0.23, 0.29] \to [1.85, -0.73]$）を安定して歩行した（`media/07_rl/07_g1.gif`）。
+
+![G1 walking rollout](../media/07_rl/07_g1.gif)
+
 ---
 
 ## 8. sim-to-real に向けた論点
@@ -276,7 +319,9 @@ MuJoCo Menagerie の四脚ロボット Unitree Go1 を用いた Playground の�
 | [`07_evaluate_gpu.py`](07_evaluate_gpu.py) | 保存済み Brax 方策の Playground（GPU）および CPU 単体環境への転移評価 |
 | [`08_time_breakdown_gpu.py`](08_time_breakdown_gpu.py) | 環境・方策推論・PPO 更新の計算時間内訳計測と CPU 版との比較図生成 |
 | [`09_go1_playground.py`](09_go1_playground.py) | `Go1JoystickFlatTerrain` の学習（2 億ステップ）、曲線、EGL による GIF 描画 |
-| [`make_gifs.py`](make_gifs.py) | 本章（CPU / GPU）のサンプルの挙動を `media/07_rl/` に GIF 出力（`06_go1.gif` 縮小含む） |
+| [`10_g1_playground.py`](10_g1_playground.py) | `G1JoystickFlatTerrain` の学習（2 億ステップ）、曲線、EGL による GIF 描画 |
+| [`playground_locomotion.py`](playground_locomotion.py) | `09_go1_playground.py` と `10_g1_playground.py` の共通学習・描画ヘルパ |
+| [`make_gifs.py`](make_gifs.py) | 本章（CPU / GPU）のサンプルの挙動を `media/07_rl/` に GIF 出力（`07_go1.gif`, `07_g1.gif` 縮小含む） |
 
 ---
 

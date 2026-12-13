@@ -46,6 +46,9 @@ if [[ "${QUICK}" == "1" ]]; then
 
   echo "### 07_rl/09_go1_playground.py --quick"
   ${PYTHON} 07_rl/09_go1_playground.py --quick
+
+  echo "### 07_rl/10_g1_playground.py --quick"
+  ${PYTHON} 07_rl/10_g1_playground.py --quick
 else
   echo "### 07_rl/05_check_playground_env.py"
   ${PYTHON} 07_rl/05_check_playground_env.py
@@ -61,4 +64,7 @@ else
 
   echo "### 07_rl/09_go1_playground.py"
   ${PYTHON} 07_rl/09_go1_playground.py
+
+  echo "### 07_rl/10_g1_playground.py"
+  ${PYTHON} 07_rl/10_g1_playground.py
 fi

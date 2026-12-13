@@ -18,10 +18,10 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 | [01_basics](01_basics/) | `mjModel` と `mjData`、積分器、オフスクリーン描画 | CPU |
 | [02_dynamics](02_dynamics/) | 運動方程式、逆動力学、ヤコビアン | CPU |
 | [03_contact](03_contact/) | 接触のモデル（軟拘束・摩擦・ソルバ・把持）とパラメータ設定 | CPU |
-| [04_control](04_control/) | PD 制御、計算トルク法、操作空間制御、アクチュエータ | CPU |
+| [04_control](04_control/) | PD 制御、計算トルク法、操作空間制御、インピーダンス制御・力制御、アクチュエータ | CPU |
 | [05_cpu_parallel](05_cpu_parallel/) | `mujoco.batch` による CPU 並列化 | CPU |
 | [06_gpu_parallel](06_gpu_parallel/) | MJX（JAX / Warp）と MuJoCo Warp | NVIDIA GPU |
-| [07_rl](07_rl/) | 強化学習（CPU の batch 環境と PPO、GPU の Playground と Brax PPO、Go1） | CPU / GPU |
+| [07_rl](07_rl/) | 強化学習（CPU の batch 環境と PPO、GPU の Playground と Brax PPO、Go1・G1） | CPU / GPU |
 | [08_ecosystem](08_ecosystem/) | Menagerie、`MjSpec`、`minimize`、`sysid`、USD、Studio | CPU |
 
 [models/](models/) には全章で共通に使う MJCF モデルを置く。
@@ -37,10 +37,10 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 | [01_basics](01_basics/) | 積分器の比較（Euler vs RK4）と台車・振り子の自由振動 | ![積分器の比較](media/01_basics/integrators_pendulum.gif) ![自由振動](media/01_basics/cartpole_free.gif) |
 | [02_dynamics](02_dynamics/) | 単振り子の解析解比較とサイト速度ヤコビアン | ![解析解との比較](media/02_dynamics/pendulum_analytic.gif) ![ヤコビアン速度](media/02_dynamics/jacobian_velocity.gif) |
 | [03_contact](03_contact/) | 減衰比による反発比較と並列グリッパ把持の滑落境界 | ![反発比較](media/03_contact/bounce_dampratio.gif) ![把持比較](media/03_contact/grasp_slip.gif) |
-| [04_control](04_control/) | 計算トルク法と操作空間制御（円軌道・零空間制御） | ![計算トルク法](media/04_control/computed_torque.gif) ![操作空間制御](media/04_control/osc_circle.gif) |
+| [04_control](04_control/) | 計算トルク法・操作空間制御・ハイブリッド力制御 | ![計算トルク法](media/04_control/computed_torque.gif) ![操作空間制御](media/04_control/osc_circle.gif) ![ハイブリッド力制御](media/04_control/force_control_slide.gif) |
 | [05_cpu_parallel](05_cpu_parallel/) | `mujoco.batch` のドメインランダム化と予測サンプリング | ![ドメインランダム化](media/05_cpu_parallel/domain_randomization.gif) ![予測サンプリング](media/05_cpu_parallel/predictive_sampling.gif) |
 | [06_gpu_parallel](06_gpu_parallel/) | MJX-Warp の接触並列ロールアウトと MJX-JAX 自動微分 | ![MJX-Warp 並列](media/06_gpu_parallel/mjx_box_pile.gif) ![自動微分最適化](media/06_gpu_parallel/autodiff_pendulum.gif) |
-| [07_rl](07_rl/) | PPO による振り上げ学習と Go1 歩行学習 | ![CPU PPO 振り上げ](media/07_rl/cpu_policy_swingup.gif) ![Go1 歩行](media/07_rl/07_go1.gif) |
+| [07_rl](07_rl/) | PPO による振り上げ学習と Go1・G1 歩行学習 | ![CPU PPO 振り上げ](media/07_rl/cpu_policy_swingup.gif) ![Go1 歩行](media/07_rl/07_go1.gif) ![G1 歩行](media/07_rl/07_g1.gif) |
 | [08_ecosystem](08_ecosystem/) | `mujoco.minimize` による Panda IK と `mujoco.sysid` による同定比較 | ![Panda IK](media/08_ecosystem/panda_ik_minimize.gif) ![sysid 比較](media/08_ecosystem/sysid_arm3_comparison.gif) |
 
 ## 並列化の全体像

@@ -141,11 +141,20 @@ def copy_go1_gif() -> None:
         print(f"skip Go1 GIF: {src} not found")
 
 
+def copy_g1_gif() -> None:
+    src = output_path("07_g1.gif")
+    if src.exists():
+        resize_gif(src, media_path("07_rl", "07_g1.gif"), max_width=320)
+    else:
+        print(f"skip G1 GIF: {src} not found")
+
+
 def main() -> None:
     make_cpu_policy_swingup()
     make_robustness_masses()
     make_gpu_policy_swingup()
     copy_go1_gif()
+    copy_g1_gif()
 
 
 if __name__ == "__main__":

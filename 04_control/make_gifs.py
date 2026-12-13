@@ -14,12 +14,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import mujoco
 import numpy as np
 
-from common.gif import add_marker, make_camera, render_qpos, save_gif, tile_sequences
+from common.gif import add_arrow, add_marker, make_camera, render_qpos, save_gif, tile_sequences
 from common.paths import media_path, model_path
 
 pd_mod = importlib.import_module("01_pd_gravity")
 ctc_mod = importlib.import_module("02_computed_torque")
 osc_mod = importlib.import_module("03_operational_space")
+imp_mod = importlib.import_module("05_impedance")
+fc_mod = importlib.import_module("06_force_control")
 
 
 def _arm_camera() -> mujoco.MjvCamera:
@@ -142,10 +144,108 @@ def make_operational_space() -> None:
     save_gif(grid, media_path("04_control", "osc_circle.gif"), fps=fps)
 
 
+def make_impedance_wall() -> None:
+    model = mujoco.MjModel.from_xml_path(model_path("arm3_wall.xml"))
+    cam = make_camera(lookat=(0.40, 0.0, 0.0), distance=1.75, azimuth=90.0, elevation=0.0)
+    stride, fps = 40, 20
+    site_id = model.site("tip").id
+
+    logs = {
+        "Kd=100": imp_mod.simulate_wall_contact(100.0, mode="stiffness", delta=0.02, duration=2.0),
+        "Kd=3000": imp_mod.simulate_wall_contact(3000.0, mode="stiffness", delta=0.02, duration=2.0),
+    }
+
+    seqs = []
+    for tag, log in logs.items():
+        sub_q = log["q"][::stride]
+        sub_fn = log["fn"][::stride]
+        sub_pen = log["pen"][::stride]
+        xd = log["x_d"]
+        labels = [f"{tag} | Fn={fn:.1f}N" for fn in sub_fn]
+
+        def draw_overlay(
+            scene: mujoco.MjvScene, d: mujoco.MjData, idx: int, xd_pt=xd, f_seq=sub_fn
+        ) -> None:
+            add_marker(scene, (xd_pt[0], -0.03, xd_pt[1]), size=0.018, rgba=(0.9, 0.2, 0.2, 0.9))
+            fn = float(f_seq[idx])
+            if fn > 0.2:
+                tip_p = d.site_xpos[site_id]
+                arrow_len = min(0.22, 0.03 + 0.003 * fn)
+                p0 = np.array([tip_p[0] + 0.02, -0.035, tip_p[2]])
+                p1 = p0 + np.array([arrow_len, 0.0, 0.0])
+                add_arrow(scene, p0, p1, width=0.008, rgba=(0.15, 0.8, 0.25, 0.95))
+
+        frames = render_qpos(
+            model,
+            sub_q,
+            camera=cam,
+            width=220,
+            height=200,
+            labels=labels,
+            on_frame=draw_overlay,
+        )
+        seqs.append(frames)
+
+    grid = tile_sequences(seqs, ncols=2)
+    save_gif(grid, media_path("04_control", "impedance_wall.gif"), fps=fps)
+
+
+def make_force_control_slide() -> None:
+    model = mujoco.MjModel.from_xml_path(model_path("arm3_wall.xml"))
+    cam = make_camera(lookat=(0.40, 0.0, 0.0), distance=1.75, azimuth=90.0, elevation=0.0)
+    stride, fps = 70, 20
+    site_id = model.site("tip").id
+
+    logs = {
+        "hybrid": fc_mod.simulate_sliding_task("hybrid", duration=7.0),
+        "imped (-5mm)": fc_mod.simulate_sliding_task("impedance", wall_offset=-0.005, duration=7.0),
+    }
+
+    seqs = []
+    for tag, log in logs.items():
+        sub_q = log["q"][::stride]
+        sub_fn = log["fn"][::stride]
+        sub_zd = log["zd"][::stride]
+        labels = [f"{tag} | Fn={fn:.1f}N" for fn in sub_fn]
+
+        def draw_overlay(
+            scene: mujoco.MjvScene, d: mujoco.MjData, idx: int, zd_seq=sub_zd, f_seq=sub_fn
+        ) -> None:
+            add_marker(
+                scene,
+                (fc_mod.X_CONTACT, -0.03, float(zd_seq[idx])),
+                size=0.016,
+                rgba=(0.9, 0.2, 0.2, 0.95),
+            )
+            fn = float(f_seq[idx])
+            if fn > 0.2:
+                tip_p = d.site_xpos[site_id]
+                arrow_len = 0.012 * fn
+                p0 = np.array([tip_p[0] + 0.02, -0.035, tip_p[2]])
+                p1 = p0 + np.array([arrow_len, 0.0, 0.0])
+                add_arrow(scene, p0, p1, width=0.008, rgba=(0.15, 0.8, 0.25, 0.95))
+
+        frames = render_qpos(
+            model,
+            sub_q,
+            camera=cam,
+            width=220,
+            height=200,
+            labels=labels,
+            on_frame=draw_overlay,
+        )
+        seqs.append(frames)
+
+    grid = tile_sequences(seqs, ncols=2)
+    save_gif(grid, media_path("04_control", "force_control_slide.gif"), fps=fps)
+
+
 def main() -> None:
     make_pd_gravity()
     make_computed_torque()
     make_operational_space()
+    make_impedance_wall()
+    make_force_control_slide()
 
 
 if __name__ == "__main__":
