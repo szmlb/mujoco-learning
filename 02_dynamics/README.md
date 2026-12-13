@@ -46,7 +46,7 @@ $$
 \tau_{\mathrm{inv}} = M(q)\,\ddot{q} + c(q,\dot{q}) - \tau_{\mathrm{passive}} - J_c^{\top} f_c
 $$
 
-を `qfrc_inverse` に返す。順動力学で得た `qacc` を入れると、アクチュエータ力 `qfrc_actuator` が復元される。計算トルク法（03 章）の基礎になる。
+を `qfrc_inverse` に返す。順動力学で得た `qacc` を入れると、アクチュエータ力 `qfrc_actuator` が復元される。計算トルク法（04 章）の基礎になる。
 
 ## 4. ヤコビアン
 

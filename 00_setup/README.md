@@ -6,22 +6,22 @@
 | --- | --- | --- |
 | Python | 3.11 以上（動作確認は 3.12） | 全章 |
 | OS | Linux を想定（CPU の章は macOS / Windows でも動く見込み） | 全章 |
-| GPU | NVIDIA GPU と CUDA 12 以降に対応したドライバ | 05 章、06 章後半 |
+| GPU | NVIDIA GPU と CUDA 12 以降に対応したドライバ | 06 章、07 章後半 |
 
 Python の環境は venv でも conda でもよい。依存パッケージは `pyproject.toml` に章ごとの extras として書いてある。
 
 | extras | 主なパッケージ | 対象の章 |
 | --- | --- | --- |
-| （なし） | `mujoco>=4.1.0`, `numpy`, `matplotlib`, `pillow` | 01〜04 章 |
-| `rl` | `gymnasium`, `torch` | 06 章前半 |
-| `gpu` | `mujoco-mjx[warp]`, `playground`, `jax[cuda12]` | 05 章、06 章後半 |
-| `ecosystem` | `mujoco[sysid,usd]`, `mujoco-menagerie` | 07 章 |
+| （なし） | `mujoco>=4.1.0`, `numpy`, `matplotlib`, `pillow` | 01〜05 章 |
+| `rl` | `gymnasium`, `torch` | 07 章前半 |
+| `gpu` | `mujoco-mjx[warp]`, `playground`, `jax[cuda12]` | 06 章、07 章後半 |
+| `ecosystem` | `mujoco[sysid,usd]`, `mujoco-menagerie` | 08 章 |
 
 ```bash
 git clone https://github.com/szmlb/mujoco-learning.git
 cd mujoco-learning
 python -m venv .venv && source .venv/bin/activate   # conda の環境でもよい
-pip install -e .              # 01〜04 章だけならこれで足りる
+pip install -e .              # 01〜05 章だけならこれで足りる
 pip install -e ".[rl]"        # 必要に応じて extras を足す（複数なら ".[rl,ecosystem]"）
 python 01_basics/01_model_and_data.py
 ```
@@ -72,6 +72,6 @@ MUJOCO_GL=osmesa python 01_basics/03_render_offscreen.py
 
 `scripts/` のスクリプトは、既定では今の環境の `python` を使う。別の環境の Python を使う場合は環境変数 `PYTHON` で指定する（例：`PYTHON="conda run --no-capture-output -n myenv python" bash scripts/run_cpu_samples.sh`）。
 
-## GPU 環境（05 章以降）
+## GPU 環境（06 章以降）
 
-MJX と MuJoCo Warp は NVIDIA GPU を前提とする。`pip install -e ".[gpu]"` で入る。JAX は既定で GPU メモリの大半を事前確保するため、各スクリプトは `jax` のインポート前に `XLA_PYTHON_CLIENT_PREALLOCATE=false` を設定している。詳細は [05_gpu_parallel](../05_gpu_parallel/) で扱う。
+MJX と MuJoCo Warp は NVIDIA GPU を前提とする。`pip install -e ".[gpu]"` で入る。JAX は既定で GPU メモリの大半を事前確保するため、各スクリプトは `jax` のインポート前に `XLA_PYTHON_CLIENT_PREALLOCATE=false` を設定している。詳細は [06_gpu_parallel](../06_gpu_parallel/) で扱う。

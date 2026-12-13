@@ -1,12 +1,12 @@
 ---
 name: explain-sample
 description: Walk a learner through one sample script (or a whole chapter) of this MuJoCo repository - what it demonstrates, how the code maps to the theory in the chapter README, which MuJoCo APIs it uses, how to run it, and what to try next. Use when the user asks what a sample does, how it works, or how to use it.
-argument-hint: "<path to sample .py, or chapter dir such as 03_control>"
+argument-hint: "<path to sample .py, or chapter dir such as 04_control>"
 ---
 
 # Explain a sample
 
-Target: `$ARGUMENTS` (a sample path such as `03_control/02_computed_torque.py`, or a chapter directory).
+Target: `$ARGUMENTS` (a sample path such as `04_control/02_computed_torque.py`, or a chapter directory).
 If it is empty, ask which chapter or sample the user wants, and list the chapter table from `README.md`.
 If a chapter directory is given, give a one-paragraph overview of each sample in order, then offer to go deeper
 into one of them.

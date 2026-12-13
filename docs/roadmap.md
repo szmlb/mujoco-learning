@@ -9,7 +9,7 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 - 並列シミュレーション：CPU の `mujoco.batch`（旧 mjbatch）と、GPU の MJX / MuJoCo Warp
 - 並列シミュレーションに基づく強化学習
 
-00〜07 章は作成済みである。
+00〜08 章は作成済みである。
 
 ## 今後の候補
 
@@ -31,16 +31,16 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 - 画面のない Linux では `MUJOCO_GL=osmesa`（要 `libosmesa6`）または `egl` を使う。
 - PyTorch の小さなネットワークを CPU で使う場合は `torch.set_num_threads(1)` とし、CPU は `mujoco.batch` のスレッドに回す。
 - MJX-Warp（`impl='warp'`）の `mjx.make_data` / `mjx.put_data` は、第 1 引数に `mjx.Model` ではなくホスト側の `mujoco.MjModel` を受け取り、`naconmax`（全ワールド合計の最大接触数）と `njmax`（1 ワールドあたりの最大制約行数）の指定が必要である。
-- JAX（XLA の BFC アロケータ）と Warp は、OOM の後も同じプロセス内で GPU メモリを確保したままになる。並列数を増やす掃引で OOM を起こしうる計測は、（モデル, impl）ごとに子プロセスで実行する（`05_gpu_parallel/03_throughput_gpu.py` の `--worker`）。
+- JAX（XLA の BFC アロケータ）と Warp は、OOM の後も同じプロセス内で GPU メモリを確保したままになる。並列数を増やす掃引で OOM を起こしうる計測は、（モデル, impl）ごとに子プロセスで実行する（`06_gpu_parallel/03_throughput_gpu.py` の `--worker`）。
 - JAX と Warp を同一プロセスで併用する際は、`jax` のインポート前に `XLA_PYTHON_CLIENT_PREALLOCATE=false` を設定しないと、XLA が VRAM の大半を事前確保して Warp 側が OOM になりやすい。
 - MJX-JAX のリバースモード自動微分（`jax.grad`）は、`solver.solve` 内の `jax.lax.while_loop` を微分できないため、関節可動域や接触を含むモデル（`m.opt.iterations > 1`）では `ValueError` になる。MJX-Warp も JAX FFI 境界に JVP/VJP が未定義のため `jax.grad` 不可である。
 - brax 0.14.2 の PPO は、jax 0.12.1 で削除された `jax.device_put_replicated` を呼ぶ。site-packages は変えず、学習スクリプトの中で `playground_cartpole.ensure_brax_jax_compat()`（`Mesh` + `NamedSharding` による代替）を当てている。brax を更新したら、この代替が不要になっていないか確かめる。
-- Playground の `go1_mjx.xml` は `iterations="1"` なので、MJX-Warp が毎ステップ未収束の警告を出す（ログが 90 MB を超えた）。`opt._impl.warn_overflow = 0` で止める（`06_rl/09_go1_playground.py`）。
-- GPU 上の学習は同じシードでも実行ごとにわずかに変わる。06 章の cartpole（1,024 環境、$3 \times 10^6$ ステップ）では、学習時間と成功率は再現したが、最終リターンは 190.1 と 165.9 になった。
-- `mujoco.sysid` は 4.1.0 に同梱されているが、追加の依存（`mujoco[sysid]`）がない環境では `import mujoco.sysid` の名前空間が空になる。07 章で使う前に、依存を dry-run で確かめる。
+- Playground の `go1_mjx.xml` は `iterations="1"` なので、MJX-Warp が毎ステップ未収束の警告を出す（ログが 90 MB を超えた）。`opt._impl.warn_overflow = 0` で止める（`07_rl/09_go1_playground.py`）。
+- GPU 上の学習は同じシードでも実行ごとにわずかに変わる。07 章の cartpole（1,024 環境、$3 \times 10^6$ ステップ）では、学習時間と成功率は再現したが、最終リターンは 190.1 と 165.9 になった。
+- `mujoco.sysid` は 4.1.0 に同梱されているが、追加の依存（`mujoco[sysid]`）がない環境では `import mujoco.sysid` の名前空間が空になる。08 章で使う前に、依存を dry-run で確かめる。
 - Playground は初回の `registry.load` で mujoco_menagerie を site-packages の下に clone する（ネットワークが必要）。
 - `mujoco.sysid` と `mujoco.usd` の依存は `pip install "mujoco[sysid,usd]==4.1.0"`（`ecosystem` の extras）で入る。`mujoco.usd` は名前空間パッケージなので、`from mujoco.usd import exporter` のようにサブモジュールを import する。
-- `mujoco_menagerie` パッケージ（2026.11.2）はモデルを `~/.cache/mujoco_menagerie` にダウンロードする。初回はネットワークが必要なので、07 章の `01`〜`03` は `run_cpu_samples.sh` に入れていない。
+- `mujoco_menagerie` パッケージ（2026.11.2）はモデルを `~/.cache/mujoco_menagerie` にダウンロードする。初回はネットワークが必要なので、08 章の `01`〜`03` は `run_cpu_samples.sh` に入れていない。
 - `MjSpec` の `joint.damping` は 3 要素の配列である（`j.damping[0] = ...`）。
 - `mju_subQuat(qa, qb)` の結果は `qb` の座標系で表される。世界座標系のヤコビアン（`mj_jacSite`）と組み合わせる姿勢誤差には、$q_{\mathrm{cur}} q_{\mathrm{tgt}}^{-1}$ を `mju_quat2Vel` で変換したものを使う。
 - `mujoco.sysid.optimize` の `verbose` は、外側の表のログだけを切り替える。内側の最小二乗の反復ログは止められない。

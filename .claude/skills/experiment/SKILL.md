@@ -1,7 +1,7 @@
 ---
 name: experiment
 description: Run a "what if" experiment on a sample of this MuJoCo repository - change a parameter (gain, timestep, integrator, number of parallel sims, model property, learning budget), run the baseline and the variant, and explain the difference with the chapter's theory. Use when the user asks what happens if something is changed, or wants to compare settings.
-argument-hint: "<sample and what to change, e.g. 03_control/01_pd_gravity.py with Kp x10>"
+argument-hint: "<sample and what to change, e.g. 04_control/01_pd_gravity.py with Kp x10>"
 ---
 
 # Run an experiment

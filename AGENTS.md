@@ -11,7 +11,7 @@ simulation (CPU `mujoco.batch`, GPU MJX / MuJoCo Warp) and reinforcement learnin
 | Path | Contents |
 | --- | --- |
 | `00_setup/` | Environment setup, `pyproject.toml` extras, rendering backends |
-| `01_basics/` ... `07_ecosystem/` | One chapter each: `README.md` (theory, results) + numbered samples `NN_*.py` + `make_gifs.py` |
+| `01_basics/` ... `08_ecosystem/` | One chapter each: `README.md` (theory, results) + numbered samples `NN_*.py` + `make_gifs.py` |
 | `common/` | `paths.py` (repo root, `models/`, `outputs/`), `gif.py` |
 | `models/` | MJCF models shared by all chapters |
 | `scripts/` | `run_cpu_samples.sh`, `run_gpu_samples.sh`, `make_gifs.sh` (use `$PYTHON`, default `python`) |
@@ -20,8 +20,8 @@ simulation (CPU `mujoco.batch`, GPU MJX / MuJoCo Warp) and reinforcement learnin
 | `docs/00_notation.md` | Notation and writing rules |
 | `docs/roadmap.md` | Purpose, future work, known MuJoCo API pitfalls |
 
-Chapter requirements: 01-04 need only the base install; 06 (first half) needs `.[rl]`; 05 and 06 (second half)
-need `.[gpu]` and an NVIDIA GPU; 07 needs `.[ecosystem]` and network access for Menagerie on first use.
+Chapter requirements: 01-05 need only the base install; 07 (first half) needs `.[rl]`; 06 and 07 (second half)
+need `.[gpu]` and an NVIDIA GPU; 08 needs `.[ecosystem]` and network access for Menagerie on first use.
 
 ## Running samples
 
