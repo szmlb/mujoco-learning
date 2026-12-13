@@ -10,8 +10,13 @@ Implementation A builds the right-hand side from mj_fullM, qfrc_bias and
 qfrc_passive. Implementation B sets qacc = a_ref on a scratch MjData and
 calls mj_inverse, which returns the same force in qfrc_inverse.
 
+Finally the controller is given a wrong model (all link masses and inertias
+scaled by a factor) to show how much computed torque relies on the model,
+which is what domain randomization (chapters 05, 07) and system
+identification (chapter 08) deal with.
+
 Run from the repository root:
-    python 04_control/02_computed_torque.py
+    python 04_control/04_computed_torque.py
 """
 
 import sys
@@ -107,6 +112,56 @@ def simulate(mode: str) -> dict:
     return log
 
 
+MASS_SCALES = [0.5, 0.8, 1.0, 1.25, 2.0]
+
+
+def scaled_model(scale: float) -> mujoco.MjModel:
+    """arm3.xml with every link mass and inertia multiplied by scale."""
+    model = mujoco.MjModel.from_xml_path(model_path("arm3.xml"))
+    model.body_mass[1:] *= scale
+    model.body_inertia[1:] *= scale
+    return model
+
+
+def simulate_model_error(mode: str, scale: float) -> np.ndarray:
+    """Track the reference on the true arm with a controller model scaled by scale.
+
+    Returns the RMS joint error after 1 s. The PD gains stay those of the
+    true model; only M and c used by the control law come from the wrong model.
+    """
+    model = mujoco.MjModel.from_xml_path(model_path("arm3.xml"))
+    data = mujoco.MjData(model)
+    ctrl_model = scaled_model(scale)
+    scratch = mujoco.MjData(ctrl_model)
+    mujoco.mj_resetDataKeyframe(model, data, model.key("home").id)
+    q_home = data.qpos.copy()
+    mujoco.mj_forward(model, data)
+    mass0 = np.zeros((model.nv, model.nv))
+    mujoco.mj_fullM(model, data, mass0)
+    kp_pd, kd_pd = KP * np.diag(mass0), KD * np.diag(mass0)
+
+    nstep = int(DURATION / model.opt.timestep)
+    errors = np.zeros((nstep, model.nv))
+    times = np.zeros(nstep)
+    for k in range(nstep):
+        mujoco.mj_step1(model, data)
+        q_d, v_d, a_d = reference(q_home, data.time)
+        e = q_d - data.qpos
+        de = v_d - data.qvel
+        if mode == "pd+bias":
+            # c(q, qvel) of the wrong model; mj_inverse also fills qfrc_bias.
+            torque_inverse(ctrl_model, scratch, data, np.zeros(model.nv))
+            tau = kp_pd * e + kd_pd * de + scratch.qfrc_bias
+        else:
+            tau = torque_inverse(ctrl_model, scratch, data, a_d + KD * de + KP * e)
+        data.ctrl[:] = tau
+        times[k] = data.time
+        errors[k] = e
+        mujoco.mj_step2(model, data)
+    steady = times >= 1.0
+    return np.sqrt(np.mean(errors[steady] ** 2, axis=0))
+
+
 def main() -> None:
     modes = ["pd+bias", "ctc-fullM", "ctc-inverse"]
     logs = {mode: simulate(mode) for mode in modes}
@@ -145,6 +200,14 @@ def main() -> None:
     out = output_path("04_computed_torque.png")
     fig.savefig(out, dpi=120)
     print(f"saved {out}")
+
+    print("\nModel error: controller masses and inertias = scale x true values")
+    print(f"{'scale':>6s}  {'CTC RMS error after 1 s [rad]':>32s}  {'PD + bias RMS error after 1 s [rad]':>38s}")
+    fmt = {"float_kind": lambda x: f"{x:.1e}"}
+    for scale in MASS_SCALES:
+        ctc = simulate_model_error("ctc", scale)
+        pd = simulate_model_error("pd+bias", scale)
+        print(f"{scale:6.2f}  {np.array2string(ctc, formatter=fmt):>32s}  {np.array2string(pd, formatter=fmt):>38s}")
 
 
 if __name__ == "__main__":

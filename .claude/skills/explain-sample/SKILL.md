@@ -6,7 +6,7 @@ argument-hint: "<path to sample .py, or chapter dir such as 04_control>"
 
 # Explain a sample
 
-Target: `$ARGUMENTS` (a sample path such as `04_control/02_computed_torque.py`, or a chapter directory).
+Target: `$ARGUMENTS` (a sample path such as `04_control/04_computed_torque.py`, or a chapter directory).
 If it is empty, ask which chapter or sample the user wants, and list the chapter table from `README.md`.
 If a chapter directory is given, give a one-paragraph overview of each sample in order, then offer to go deeper
 into one of them.

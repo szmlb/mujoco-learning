@@ -9,7 +9,7 @@ MuJoCo の Python API は、2 つの構造体を中心に組み立てられて�
 | `mjModel` | シミュレーション中に変化しない量 | 自由度 `nq`, `nv`、慣性、関節軸、`opt.timestep` |
 | `mjData` | 状態と、状態から計算される量 | `qpos`, `qvel`, `ctrl`, `xpos`, `sensordata`, `qacc` |
 
-`mjModel` は MJCF（XML）をコンパイルして得る。数値フィールドの多くは実行時に書き換えてよく、再コンパイルは要らない（`01_model_and_data.py` の最後で棒の質量を変えている）。ただし慣性から導出される定数に影響する場合は `mj_setConst` が必要になる。これは 04 章の `set_const()` に対応する。
+`mjModel` は MJCF（XML）をコンパイルして得る。数値フィールドの多くは実行時に書き換えてよく、再コンパイルは要らない（`01_model_and_data.py` の最後で棒の質量を変えている）。ただし慣性から導出される定数に影響する場合は `mj_setConst` が必要になる。これは 05 章の `set_const()` に対応する。
 
 ## 2. mj_forward と mj_step
 

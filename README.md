@@ -18,7 +18,7 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 | [01_basics](01_basics/) | `mjModel` と `mjData`、積分器、オフスクリーン描画 | CPU |
 | [02_dynamics](02_dynamics/) | 運動方程式、逆動力学、ヤコビアン | CPU |
 | [03_contact](03_contact/) | 接触のモデル（軟拘束・摩擦・ソルバ・把持）とパラメータ設定 | CPU |
-| [04_control](04_control/) | PD 制御、計算トルク法、操作空間制御、インピーダンス制御・力制御、アクチュエータ | CPU |
+| [04_control](04_control/) | PD 制御と重力補償、アクチュエータ、制御周期、計算トルク法とモデル誤差、配列で書く制御則 | CPU |
 | [05_cpu_parallel](05_cpu_parallel/) | `mujoco.batch` による CPU 並列化 | CPU |
 | [06_gpu_parallel](06_gpu_parallel/) | MJX（JAX / Warp）と MuJoCo Warp | NVIDIA GPU |
 | [07_rl](07_rl/) | 強化学習（CPU の batch 環境と PPO、GPU の Playground と Brax PPO、Go1・G1） | CPU / GPU |
@@ -37,7 +37,7 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 | [01_basics](01_basics/) | 積分器の比較（Euler vs RK4）と台車・振り子の自由振動 | ![積分器の比較](media/01_basics/integrators_pendulum.gif) ![自由振動](media/01_basics/cartpole_free.gif) |
 | [02_dynamics](02_dynamics/) | 単振り子の解析解比較とサイト速度ヤコビアン | ![解析解との比較](media/02_dynamics/pendulum_analytic.gif) ![ヤコビアン速度](media/02_dynamics/jacobian_velocity.gif) |
 | [03_contact](03_contact/) | 減衰比による反発比較と並列グリッパ把持の滑落境界 | ![反発比較](media/03_contact/bounce_dampratio.gif) ![把持比較](media/03_contact/grasp_slip.gif) |
-| [04_control](04_control/) | 計算トルク法・操作空間制御・ハイブリッド力制御 | ![計算トルク法](media/04_control/computed_torque.gif) ![操作空間制御](media/04_control/osc_circle.gif) ![ハイブリッド力制御](media/04_control/force_control_slide.gif) |
+| [04_control](04_control/) | PD + 重力補償・制御周期・計算トルク法 | ![PD + 重力補償](media/04_control/pd_gravity.gif) ![制御周期](media/04_control/control_rate.gif) ![計算トルク法](media/04_control/computed_torque.gif) |
 | [05_cpu_parallel](05_cpu_parallel/) | `mujoco.batch` のドメインランダム化と予測サンプリング | ![ドメインランダム化](media/05_cpu_parallel/domain_randomization.gif) ![予測サンプリング](media/05_cpu_parallel/predictive_sampling.gif) |
 | [06_gpu_parallel](06_gpu_parallel/) | MJX-Warp の接触並列ロールアウトと MJX-JAX 自動微分 | ![MJX-Warp 並列](media/06_gpu_parallel/mjx_box_pile.gif) ![自動微分最適化](media/06_gpu_parallel/autodiff_pendulum.gif) |
 | [07_rl](07_rl/) | PPO による振り上げ学習と Go1・G1 歩行学習 | ![CPU PPO 振り上げ](media/07_rl/cpu_policy_swingup.gif) ![Go1 歩行](media/07_rl/07_go1.gif) ![G1 歩行](media/07_rl/07_g1.gif) |
@@ -79,14 +79,14 @@ Claude Code では、次のスキル（[.claude/skills/](.claude/skills/)）を�
 | コマンド | 内容 | 例 |
 | --- | --- | --- |
 | `/check-env` | 今の Python 環境でどの章が動くかを調べ、足りないパッケージを示す | `/check-env` |
-| `/explain-sample` | サンプルの目的、実行方法、コードと数式の対応、使っている API、次に試すことを説明する | `/explain-sample 04_control/02_computed_torque.py` |
+| `/explain-sample` | サンプルの目的、実行方法、コードと数式の対応、使っている API、次に試すことを説明する | `/explain-sample 04_control/04_computed_torque.py` |
 | `/experiment` | パラメータを変えた版を `outputs/experiments/` で実行し、元の結果と比べて理論で説明する | `/experiment 01_basics/02_integrators_and_energy.py の時間刻みを 10 倍にする` |
 | `/quiz` | 章の内容から問題を出し、答えに解説を返す | `/quiz 02_dynamics` |
 
 スキルを使わずに、普通に質問してもよい。例えば次のような質問である。
 
 - 「05 章の `mujoco.batch` と `mujoco.rollout` は何が違うか」
-- 「`03_operational_space.py` の零空間制御は README のどの式に対応するか」
+- 「`03_control_rate.py` で制御周期を 10 ms にすると Python の PD が不安定になるのはなぜか」
 - 「自分の CPU で 05 章のスループット計測を回して、README の数値と比べたい」
 
 README の数値は作者の環境（Intel Core i7-14700F、NVIDIA GeForce RTX 5070）での実測値である。計算時間は環境によって変わるが、誤差や成功率などはおおむね再現するはずである。

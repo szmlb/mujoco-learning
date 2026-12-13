@@ -37,7 +37,6 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 - brax 0.14.2 の PPO は、jax 0.12.1 で削除された `jax.device_put_replicated` を呼ぶ。site-packages は変えず、学習スクリプトの中で `playground_cartpole.ensure_brax_jax_compat()`（`Mesh` + `NamedSharding` による代替）を当てている。brax を更新したら、この代替が不要になっていないか確かめる。
 - Playground の `go1_mjx.xml` は `iterations="1"`、`g1_mjx`（`G1JoystickFlatTerrain`）は `iterations="3"`, `ls_iterations="5"` なので、MJX-Warp が毎ステップ未収束の警告を出す。`opt._impl.warn_overflow = 0` で止める（`07_rl/playground_locomotion.py`）。また `G1JoystickFlatTerrain._get_obs(data, info, contact)` は `Go1`（2 引数）と異なり 3 引数をとる。
 - `mjData.xfrc_applied` のモーメントはボディ原点 `xpos` ではなく **ボディ重心 `xipos` まわり** で与えられる（世界座標系）。部位位置 $p$ に働く力 $F$ を換算するときは $(p - \text{xipos}) \times F$ を使う。
-- 力制御で壁を擦る例（`04_control/06_force_control.py`）では、既定の `solref` の `timeconst = 0.02` s だと `pyramidal` でも `elliptic` でも手先が壁から離れる瞬間があった（`pyramidal` の方が多い）。`elliptic` と `timeconst = 0.10` s の柔らかい壁にすると離れなかった。
 - GPU 上の学習は同じシードでも実行ごとにわずかに変わる。07 章の cartpole（1,024 環境、$3 \times 10^6$ ステップ）では、学習時間と成功率は再現したが、最終リターンは 190.1 と 165.9 になった。
 - `mujoco.sysid` は 4.1.0 に同梱されているが、追加の依存（`mujoco[sysid]`）がない環境では `import mujoco.sysid` の名前空間が空になる。08 章で使う前に、依存を dry-run で確かめる。
 - Playground は初回の `registry.load` で mujoco_menagerie を site-packages の下に clone する（ネットワークが必要）。

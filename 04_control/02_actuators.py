@@ -12,7 +12,7 @@ their stability with a large kv, and gravity compensation done in MJCF
 (body gravcomp) instead of in Python.
 
 Run from the repository root:
-    python 04_control/04_actuators.py
+    python 04_control/02_actuators.py
 """
 
 import sys
