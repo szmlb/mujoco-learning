@@ -21,7 +21,7 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 - 解説に載せる数値（速度、成功率など）は、実際に実行した結果だけを書く。実行環境（CPU コア数、GPU の型番）も併記する。
 - MuJoCo の API やバージョンに関する記述は、公式の changelog とドキュメントで確認してから書く。
 
-## 3. 進捗（2026-12-12 時点）
+## 3. 進捗（2026-12-13 時点）
 
 | 章 | 状態 | 備考 |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 | 05_gpu_parallel | 完了 | MJX（JAX / Warp）と MuJoCo Warp 直接 API、`mujoco.batch` との速度比較・損益分岐点、MJX-JAX 自動微分。2026-12-13 に RTX 5070 で全サンプルの実行を確認 |
 | 06_rl（前半、CPU） | 完了 | batch 環境、PyTorch の PPO、評価、頑健性 |
 | 06_rl（後半、GPU） | 完了 | Playground の振り上げ環境（CPU 版と照合）、Brax PPO と並列数の掃引、CPU 環境への方策の転移、計算時間の内訳、Go1JoystickFlatTerrain（$2 \times 10^8$ ステップ）、sim-to-real の論点。2026-12-13 に RTX 5070 で実行を確認 |
-| 07_ecosystem | 未着手 | README に予定のみ |
+| 07_ecosystem | 完了 | Menagerie（`mujoco_menagerie`）、`MjSpec`（ゼロ構築、アームとグリッパの結合、`recompile`）、`mujoco.minimize` による 6D IK と DLS の比較、`mujoco.sysid` による arm3 の 5 パラメータ同定、USD エクスポート、MuJoCo Studio の Web Viewer とプラグイン。2026-12-13 にローカルで実行を確認 |
 
 CPU の章は、クラウド環境（4 コア、GPU なし、MuJoCo 4.1.0、Python 3.12）で全サンプルの実行を確認済みである。
 
@@ -99,6 +99,12 @@ MuJoCo Studio、`mujoco.sysid`、`mujoco.minimize`、USD エクスポートを�
 - GPU 上の学習は同じシードでも実行ごとにわずかに変わる。06 章の cartpole（1,024 環境、$3 \times 10^6$ ステップ）では、学習時間と成功率は再現したが、最終リターンは 190.1 と 165.9 になった。
 - `mujoco.sysid` は 4.1.0 に同梱されているが、追加の依存（`mujoco[sysid]`）がない `ai` では `import mujoco.sysid` の名前空間が空になる。07 章で使う前に、依存を dry-run で確かめる。
 - Playground は初回の `registry.load` で mujoco_menagerie を site-packages の下に clone する（ネットワークが必要）。
+- `mujoco.sysid` と `mujoco.usd` の依存は、2026-12-13 に `ai` へ `pip install "mujoco[sysid,usd]==4.1.0"` で入れた（追加のみ）。`mujoco.usd` は名前空間パッケージなので、`from mujoco.usd import exporter` のようにサブモジュールを import する。
+- `mujoco_menagerie` パッケージ（2026.11.2）はモデルを `~/.cache/mujoco_menagerie` にダウンロードする。初回はネットワークが必要なので、07 章の `01`〜`03` は `run_cpu_samples.sh` に入れていない。
+- `MjSpec` の `joint.damping` は 3 要素の配列である（`j.damping[0] = ...`）。
+- `mju_subQuat(qa, qb)` の結果は `qb` の座標系で表される。世界座標系のヤコビアン（`mj_jacSite`）と組み合わせる姿勢誤差には、$q_{\mathrm{cur}} q_{\mathrm{tgt}}^{-1}$ を `mju_quat2Vel` で変換したものを使う。
+- `mujoco.sysid.optimize` の `verbose` は、外側の表のログだけを切り替える。内側の最小二乗の反復ログは止められない。
+- `mujoco-studio --gfx web` には認証がない。共有ネットワークでは `--private` で localhost にだけ公開し、SSH のポート転送で開く。
 
 ## 6. 作業手順
 
