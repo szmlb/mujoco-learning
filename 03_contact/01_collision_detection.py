@@ -13,7 +13,7 @@ Demonstrates four core mechanics of MuJoCo collision detection:
        dist < margin (includemargin = margin).
 
 Run from the repository root:
-    conda run -n ai python 03_contact/01_collision_detection.py
+    python 03_contact/01_collision_detection.py
 """
 
 import sys

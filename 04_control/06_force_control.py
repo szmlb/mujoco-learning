@@ -18,7 +18,7 @@ Saves:
     outputs/04_force_control.png
 
 Run from the repository root:
-    conda run -n ai python 04_control/06_force_control.py
+    python 04_control/06_force_control.py
 """
 
 import importlib

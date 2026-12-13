@@ -13,7 +13,7 @@ position actuators plus a vertical lift slide joint) to lift a 0.5 kg box
        axis while condim=4 resists the gravity torque via torsional friction.
 
 Run from the repository root:
-    conda run -n ai python 03_contact/05_grasp.py
+    python 03_contact/05_grasp.py
 """
 
 import sys

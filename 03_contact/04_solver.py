@@ -13,7 +13,7 @@ boxes = 192 DoFs falling onto a floor) and on a 5-box vertical stack:
        stacked contacts while Newton converges in a few iterations.
 
 Run from the repository root:
-    conda run -n ai python 03_contact/04_solver.py
+    python 03_contact/04_solver.py
 """
 
 import sys

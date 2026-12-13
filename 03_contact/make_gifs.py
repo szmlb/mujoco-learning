@@ -1,7 +1,7 @@
 """Generate GIFs for chapter 03_contact in media/03_contact/.
 
 Run from the repository root:
-    MUJOCO_GL=egl conda run -n ai python 03_contact/make_gifs.py
+    MUJOCO_GL=egl python 03_contact/make_gifs.py
 """
 
 import importlib

@@ -15,7 +15,7 @@ Demonstrates MuJoCo's friction models and parameter combination rules:
        unequal priority override, and explicit <pair> override.
 
 Run from the repository root:
-    conda run -n ai python 03_contact/03_friction.py
+    python 03_contact/03_friction.py
 """
 
 import sys

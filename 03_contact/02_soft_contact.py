@@ -19,7 +19,7 @@ Demonstrates and verifies MuJoCo's soft contact model on a frictionless
        (-stiffness, -damping) for near-elastic collisions.
 
 Run from the repository root:
-    conda run -n ai python 03_contact/02_soft_contact.py
+    python 03_contact/02_soft_contact.py
 """
 
 import sys

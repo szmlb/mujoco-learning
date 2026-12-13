@@ -23,7 +23,7 @@ Saves:
     outputs/04_impedance.png
 
 Run from the repository root:
-    conda run -n ai python 04_control/05_impedance.py
+    python 04_control/05_impedance.py
 """
 
 import sys

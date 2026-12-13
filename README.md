@@ -100,7 +100,7 @@ README の数値は作者の環境（Intel Core i7-14700F、NVIDIA GeForce RTX 5
 | [Claude Code](https://claude.com/claude-code)（Anthropic） | Claude Opus 5.5 | 全体の設計と章構成、00〜02 章、04〜05 章、07 章前半の執筆と実装、他の章の作業指示の作成と検証 |
 | [Antigravity](https://antigravity.google/)（Google） | Gemini 4 Hydrogen (High) | 03 章、06 章、07 章後半、08 章のサンプルと README の初稿、各章の GIF |
 
-Antigravity に任せた章も、Claude Code がすべてのサンプルを再実行し、README の数値と照合してから取り込んだ。README に載せる数値は、実際に実行した結果だけを書いている。誤りに気づいた場合は issue で知らせてほしい。
+Antigravity に任せた章も、Claude Code がすべてのサンプルを再実行し、README の数値と照合してから取り込んだ。README に載せる数値は、実際に実行した結果だけを書いている。現時点での不自然な日本語訳、AI特有の言い回しについては今後レビューを通じて改善していく。
 
 ## 表記
 
