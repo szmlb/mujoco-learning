@@ -25,4 +25,4 @@ plausible (a `.venv/` in the repo, an active conda env).
 2. Summarize as a table: chapter, runnable (yes / no), what is missing, the command to fix it
    (`pip install -e ".[rl]"` and so on, from `00_setup/README.md`).
 3. For a failure that matches a known issue, point to it: `00_setup/README.md` (3.x to 4.x upgrade breaking
-   `mujoco._specs`, rendering backends) and `ROADMAP.md` section 5.
+   `mujoco._specs`, rendering backends) and `docs/roadmap.md` (section on MuJoCo pitfalls).

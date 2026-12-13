@@ -25,7 +25,7 @@ into one of them.
      variables to the README's symbols (for example `data.qfrc_bias` is $c(q, \dot{q})$, `mj_fullM` gives
      $M(q)$). Keep the notation ${}^A X_B$ and ${}^A p_{B \rightarrow C}$.
    - **Key MuJoCo APIs**: each API used, one line on what it computes, and what to watch out for (check
-     `ROADMAP.md` section 5 for known pitfalls).
+     `docs/roadmap.md` for known pitfalls).
    - **Reading the output**: what the printed numbers and figures mean and what values indicate success. The
      README's numbers were measured on the author's machine (i7-14700F, RTX 5070); timings will differ.
    - **Try next**: two or three concrete changes (a flag, a gain, a model parameter) and what the learner should

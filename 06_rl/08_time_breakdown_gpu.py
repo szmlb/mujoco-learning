@@ -201,7 +201,7 @@ def save_csv(rows: list[dict], path: Path) -> None:
 def save_plot(rows: list[dict], path: Path) -> None:
     """Stacked bar chart comparing CPU (first half) vs GPU time breakdown."""
     labels = ["CPU\n(64 envs)"] + [f"GPU\n({r['num_envs']} envs)" for r in rows]
-    # CPU first-half reference numbers from ROADMAP.md / 06_rl/README.md (3e6 steps):
+    # CPU first-half reference numbers from 06_rl/README.md (3e6 steps):
     # 43 s total, 3.9 s simulation, 34.0 s neural net (remaining 5.1 s GAE/Python overhead).
     sim_times = [3.9] + [r["env_only_s"] for r in rows]
     fwd_times = [0.0] + [r["policy_fwd_s"] for r in rows]

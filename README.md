@@ -12,20 +12,20 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 
 ## 章構成
 
-| 章 | 内容 | 実行環境 | 状態 |
-| --- | --- | --- | --- |
-| [00_setup](00_setup/) | 環境構築 | CPU | 作成済み |
-| [01_basics](01_basics/) | `mjModel` と `mjData`、積分器、オフスクリーン描画 | CPU | 作成済み |
-| [02_dynamics](02_dynamics/) | 運動方程式、逆動力学、ヤコビアン | CPU | 作成済み |
-| [03_control](03_control/) | PD 制御、計算トルク法、操作空間制御、アクチュエータ | CPU | 作成済み |
-| [04_cpu_parallel](04_cpu_parallel/) | `mujoco.batch` による CPU 並列化 | CPU | 作成済み |
-| [05_gpu_parallel](05_gpu_parallel/) | MJX（JAX / Warp）と MuJoCo Warp | NVIDIA GPU | 作成済み |
-| [06_rl](06_rl/) | 強化学習（CPU の batch 環境と PPO、GPU の Playground と Brax PPO、Go1） | CPU / GPU | 作成済み |
-| [07_ecosystem](07_ecosystem/) | Menagerie、`MjSpec`、`minimize`、`sysid`、USD、Studio | CPU | 作成済み |
+| 章 | 内容 | 実行環境 |
+| --- | --- | --- |
+| [00_setup](00_setup/) | 環境構築 | CPU |
+| [01_basics](01_basics/) | `mjModel` と `mjData`、積分器、オフスクリーン描画 | CPU |
+| [02_dynamics](02_dynamics/) | 運動方程式、逆動力学、ヤコビアン | CPU |
+| [03_control](03_control/) | PD 制御、計算トルク法、操作空間制御、アクチュエータ | CPU |
+| [04_cpu_parallel](04_cpu_parallel/) | `mujoco.batch` による CPU 並列化 | CPU |
+| [05_gpu_parallel](05_gpu_parallel/) | MJX（JAX / Warp）と MuJoCo Warp | NVIDIA GPU |
+| [06_rl](06_rl/) | 強化学習（CPU の batch 環境と PPO、GPU の Playground と Brax PPO、Go1） | CPU / GPU |
+| [07_ecosystem](07_ecosystem/) | Menagerie、`MjSpec`、`minimize`、`sysid`、USD、Studio | CPU |
 
 [models/](models/) には全章で共通に使う MJCF モデルを置く。
 
-今後の進め方と進捗は [ROADMAP.md](ROADMAP.md) にまとめている。
+目的と今後の候補、執筆中に分かった MuJoCo の注意点は [docs/roadmap.md](docs/roadmap.md) にまとめている。
 
 ## ギャラリー
 
@@ -102,9 +102,7 @@ Antigravity に任せた章も、Claude Code がすべてのサンプルを再�
 
 ## 表記
 
-- 座標系 $B$ の $A$ 基準での量を ${}^A X_B$ と書く。例えば世界座標系 $W$ から見た手先 $E$ の位置は ${}^W p_E$ である。
-- $A$ 基準で点 $B$ から点 $C$ へ向かうベクトルは ${}^A p_{B \rightarrow C}$ と書く。
-- 一般化座標を $q$（`qpos`）、一般化速度を $\dot{q}$（`qvel`）と書く。ただし自由関節や球関節を含む場合 `qpos` と `qvel` の次元は一致しない（四元数のため）。
+数式と座標系の記法は [docs/00_notation.md](docs/00_notation.md) にまとめている。
 
 ## 参考資料
 

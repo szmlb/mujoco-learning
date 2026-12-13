@@ -53,7 +53,7 @@
 
 `build_from_scratch()` では、空の `mujoco.MjSpec()` から 2 リンク平面機構（ボディ・ヒンジ関節・カプセルジオム・`general` 位置サーボ・`motor`・`jointpos`/`framepos` センサ・`mjEQ_CONNECT` 拘束）を組み立てた。
 
-ここで **MuJoCo 4.x の API 上の注意点** がある。ROADMAP でも触れているとおり、4.x 系で等式拘束データ長定数 `mujoco.mjNEQDATA` が **11 から 12** へ拡張された。`spec.add_equality(..., data=...)` に渡す配列長を `11` とハードコードすると 4.1.0 ではエラーになるため、必ず `np.zeros(mujoco.mjNEQDATA, dtype=np.float64)` のように定数を使って長さを決める必要がある。本サンプルでも `mjNEQDATA = 12` であることを確認した。
+ここで **MuJoCo 4.x の API 上の注意点** がある。[docs/roadmap.md](../docs/roadmap.md) でも触れているとおり、4.x 系で等式拘束データ長定数 `mujoco.mjNEQDATA` が **11 から 12** へ拡張された。`spec.add_equality(..., data=...)` に渡す配列長を `11` とハードコードすると 4.1.0 ではエラーになるため、必ず `np.zeros(mujoco.mjNEQDATA, dtype=np.float64)` のように定数を使って長さを決める必要がある。本サンプルでも `mjNEQDATA = 12` であることを確認した。
 
 ### 2.3 (b) Menagerie アーム＋グリッパ合成と作業環境の追加
 
