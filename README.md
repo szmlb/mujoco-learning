@@ -22,6 +22,7 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 | [05_gpu_parallel](05_gpu_parallel/) | MJX（JAX / Warp）と MuJoCo Warp | NVIDIA GPU |
 | [06_rl](06_rl/) | 強化学習（CPU の batch 環境と PPO、GPU の Playground と Brax PPO、Go1） | CPU / GPU |
 | [07_ecosystem](07_ecosystem/) | Menagerie、`MjSpec`、`minimize`、`sysid`、USD、Studio | CPU |
+| [08_contact](08_contact/) | 接触のモデル（軟拘束・摩擦・ソルバ・把持）とパラメータ設定 | CPU |
 
 [models/](models/) には全章で共通に使う MJCF モデルを置く。
 
@@ -40,6 +41,7 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 | [05_gpu_parallel](05_gpu_parallel/) | MJX-Warp の接触並列ロールアウトと MJX-JAX 自動微分 | ![MJX-Warp 並列](media/05_gpu_parallel/mjx_box_pile.gif) ![自動微分最適化](media/05_gpu_parallel/autodiff_pendulum.gif) |
 | [06_rl](06_rl/) | PPO による振り上げ学習と Go1 歩行学習 | ![CPU PPO 振り上げ](media/06_rl/cpu_policy_swingup.gif) ![Go1 歩行](media/06_rl/06_go1.gif) |
 | [07_ecosystem](07_ecosystem/) | `mujoco.minimize` による Panda IK と `mujoco.sysid` による同定比較 | ![Panda IK](media/07_ecosystem/panda_ik_minimize.gif) ![sysid 比較](media/07_ecosystem/sysid_arm3_comparison.gif) |
+| [08_contact](08_contact/) | 減衰比による反発比較と並列グリッパ把持の滑落境界 | ![反発比較](media/08_contact/bounce_dampratio.gif) ![把持比較](media/08_contact/grasp_slip.gif) |
 
 ## 並列化の全体像
 

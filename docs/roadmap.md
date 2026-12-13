@@ -45,6 +45,9 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 - `mju_subQuat(qa, qb)` の結果は `qb` の座標系で表される。世界座標系のヤコビアン（`mj_jacSite`）と組み合わせる姿勢誤差には、$q_{\mathrm{cur}} q_{\mathrm{tgt}}^{-1}$ を `mju_quat2Vel` で変換したものを使う。
 - `mujoco.sysid.optimize` の `verbose` は、外側の表のログだけを切り替える。内側の最小二乗の反復ログは止められない。
 - `mujoco-studio --gfx web` には認証がない。共有ネットワークでは `--private` で localhost にだけ公開し、SSH のポート転送で開く。
+- 3.9.0 で `margin` と `gap` の仕様が変わり、接触検出は `dist < margin + gap`、拘束力の発生は `dist < includemargin = margin` で判定される（両ジオメトリの `margin` と `gap` はそれぞれ和がとられる）。
+- 4.1.0 でジオメトリ個別の `solmix`（`geom_solmix`）は廃止され、グローバルな `<option solmix="average|series">` と `<option fricmix="max|geometric|min">` に移った。`priority` が異なるペアでは高 `priority` 側が `condim`、`friction`、`solref`、`solimp` を上書きする（`margin` と `gap` は和のまま）。
+- `mjData.efc_KBIP[:, 0]` には $d(r)$ を掛ける前の剛性 $k_0 = 1/(d_{\max}^2 \tau^2 \zeta^2)$ が入る一方、`efc_aref = -b v - d(r) k_0 r` である。既定の `refsafe` は `timeconst` を $2\Delta t$ にクランプする。高 `impratio` は `cone="pyramidal"` ではなく `cone="elliptic"` と組み合わせる。
 
 ## 章を追加・変更するときの手順
 
