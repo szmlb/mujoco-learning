@@ -18,6 +18,7 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 
 import argparse
 import importlib
+import shutil
 import sys
 from pathlib import Path
 
@@ -37,7 +38,7 @@ import mujoco
 import numpy as np
 
 from cartpole_env import EPISODE_STEPS, FRAME_SKIP, CartPoleSwingUpEnv, observation as cpu_obs
-from common.paths import output_path
+from common.paths import media_path, output_path
 from playground_cartpole import PlaygroundCartPoleSwingUp
 
 train_mod = importlib.import_module("06_train_ppo_gpu")
@@ -181,6 +182,8 @@ def main() -> None:
     out = output_path(args.fig_name)
     fig.savefig(out, dpi=140)
     plt.close(fig)
+    if not args.fig_name.startswith("_smoke_"):
+        shutil.copy2(out, media_path("06_rl", args.fig_name))
     print(f"saved: {out}")
 
 

@@ -27,12 +27,21 @@ def full_mass_matrix(model: mujoco.MjModel, data: mujoco.MjData) -> np.ndarray:
     return mass
 
 
+def pendulum_analytic_inertia_and_bias(
+    model: mujoco.MjModel, theta: float
+) -> tuple[float, float]:
+    """Return closed-form (inertia M, gravity bias c) for models/pendulum.xml."""
+    m, l, g = 1.0, 1.0, -float(model.opt.gravity[2])
+    r = float(model.geom("bob").size[0])
+    mass_expected = m * l**2 + 0.4 * m * r**2
+    bias_expected = m * g * l * float(np.sin(theta))
+    return mass_expected, bias_expected
+
+
 def check_pendulum_analytically() -> None:
     """Compare M and the bias force with the closed form for a point pendulum."""
     model = mujoco.MjModel.from_xml_path(model_path("pendulum.xml"))
     data = mujoco.MjData(model)
-    m, l, g = 1.0, 1.0, -model.opt.gravity[2]
-    r = model.geom("bob").size[0]  # the bob is a solid sphere, not a point
 
     theta = 0.7
     data.qpos[0] = theta
@@ -44,10 +53,9 @@ def check_pendulum_analytically() -> None:
     # +y the bob moves to (-l sin(theta), 0, -l cos(theta)), so the gravity
     # torque about +y is -m g l sin(theta). MuJoCo's bias force is
     # c = -(gravity torque) + Coriolis/centrifugal (zero for 1 DoF).
-    bias_expected = m * g * l * np.sin(theta)
+    mass_expected, bias_expected = pendulum_analytic_inertia_and_bias(model, theta)
     print("== Pendulum (closed form) ==")
     # Parallel-axis theorem: point-mass term plus the sphere's own inertia.
-    mass_expected = m * l**2 + 0.4 * m * r**2
     print(f"M      : mujoco = {mass[0, 0]:.6f}, expected m l^2 + 2/5 m r^2 = {mass_expected:.6f}")
     print(f"c(q,v) : mujoco = {data.qfrc_bias[0]:.6f}, expected m g l sin(q) = {bias_expected:.6f}")
 

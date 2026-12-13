@@ -20,6 +20,7 @@ import csv
 import functools
 import importlib
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -42,7 +43,7 @@ import numpy as np
 import warp as wp
 
 from cartpole_env import EPISODE_STEPS
-from common.paths import output_path
+from common.paths import media_path, output_path
 from playground_cartpole import PlaygroundCartPoleSwingUp
 
 train_mod = importlib.import_module("06_train_ppo_gpu")
@@ -249,7 +250,9 @@ def main() -> None:
                 {k: (float(v) if k in ("env_only_s", "policy_fwd_s", "sgd_update_s", "full_ppo_s") else int(v) if k in ("num_envs", "actual_timesteps", "num_batches") else v) for k, v in row.items()}
                 for row in csv.DictReader(f)
             ]
-        save_plot(rows, output_path("06_time_breakdown_gpu.png"))
+        fig_out = output_path("06_time_breakdown_gpu.png")
+        save_plot(rows, fig_out)
+        shutil.copy2(fig_out, media_path("06_rl", "06_time_breakdown_gpu.png"))
         print("regenerated plot from CSV")
         return
 
@@ -302,6 +305,8 @@ def main() -> None:
     fig_out = output_path(args.fig_name)
     save_csv(rows, csv_out)
     save_plot(rows, fig_out)
+    if not args.fig_name.startswith("_smoke_"):
+        shutil.copy2(fig_out, media_path("06_rl", args.fig_name))
     print(f"\nSaved CSV : {csv_out}")
     print(f"Saved plot: {fig_out}")
 

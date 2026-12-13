@@ -48,7 +48,8 @@ def knots_to_controls(knots: np.ndarray) -> np.ndarray:
     return np.repeat(knots, reps, axis=1)[:, :HORIZON, None]
 
 
-def main() -> None:
+def run_predictive_sampling() -> dict:
+    """Run closed-loop predictive sampling swing-up and return trajectory + stats."""
     model = mujoco.MjModel.from_xml_path(model_path("cartpole.xml"))
     data = mujoco.MjData(model)  # the "real" system
     mujoco.mj_resetDataKeyframe(model, data, model.key("down").id)
@@ -97,7 +98,20 @@ def main() -> None:
         grid = np.arange(NKNOT) + shift
         nominal = np.interp(grid, np.arange(NKNOT), nominal)
 
-    log_q = np.array(log_q)
+    return {
+        "model": model,
+        "t": np.array(log_t),
+        "qpos": np.array(log_q),
+        "ctrl": np.array(log_u),
+        "nplan": nplan,
+        "t_plan": t_plan,
+    }
+
+
+def main() -> None:
+    res = run_predictive_sampling()
+    log_t, log_q, log_u = res["t"], res["qpos"], res["ctrl"]
+    nplan, t_plan = res["nplan"], res["t_plan"]
     angle = np.arctan2(np.sin(log_q[:, 1]), np.cos(log_q[:, 1]))
     print(f"planning: {nplan} plans, {NSAMPLE}x{HORIZON} substeps each, "
           f"{nplan * NSAMPLE * HORIZON / t_plan:,.0f} substeps/s")

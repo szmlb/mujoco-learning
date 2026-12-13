@@ -80,6 +80,10 @@ get_data returned 8 MjData objects (jax) and 8 MjData objects (warp).
 
 GPU 側は単精度（`float32`）で計算されるため、`float64` の CPU 実装との差は 100 ステップ後で $10^{-6}$ 程度（単精度の丸め誤差の蓄積範囲）に収まっている。
 
+![MJX-Warp による box_pile 6 並列ロールアウト](../media/05_gpu_parallel/mjx_box_pile.gif)
+
+`box_pile.xml`（32 個の自由剛体箱の落下と接触）を初期高さと姿勢を変えて 6 並列で `MJX-Warp` 上で進め、返された `qpos` を CPU で描画した例である（`05_gpu_parallel/make_gifs.py` で生成）。
+
 ---
 
 ## 3. MuJoCo Warp を直接使う方法との比較（`02_mujoco_warp_direct.py`）
@@ -122,7 +126,7 @@ GPU 側は単精度（`float32`）で計算されるため、`float64` の CPU �
 
 ### 4.2 計測結果
 
-![CPU mujoco.batch vs MJX-JAX vs MJX-Warp](../outputs/05_gpu_parallel/throughput.png)
+![CPU mujoco.batch vs MJX-JAX vs MJX-Warp](../media/05_gpu_parallel/throughput.png)
 
 #### `cartpole.xml`（$n_q = 2, n_v = 2$、接触なし）
 
@@ -199,7 +203,11 @@ Max relative error across checked steps: 3.135e-03
 
 単精度 `float32` での差分にもかかわらず相対誤差 $3.0 \times 10^{-5} \sim 3.1 \times 10^{-3}$ で一致している。続いて Adam で 300 ステップ最適化すると（コンパイル込み 61.58 s、うち初回 JIT 8.02 s）、損失は `1.908191` から `0.012476` まで低下し、終端は $\theta_T = -3.0570\,\mathrm{rad}$（$\cos\theta_T = -0.99643$、頂点まで約 $0.085\,\mathrm{rad}$）に到達した。
 
-![MJX-JAX Pendulum Swing-Up Optimization](../outputs/05_gpu_parallel/autodiff_pendulum.png)
+![MJX-JAX Pendulum Swing-Up Optimization](../media/05_gpu_parallel/autodiff_pendulum.png)
+
+![MJX-JAX 自動微分による振り上げ最適化の反復過程](../media/05_gpu_parallel/autodiff_pendulum.gif)
+
+初期入力（iter 0）から Adam 反復 30、100、300 回目の軌道を並べて示しており、反復を重ねてエネルギーを蓄え頂点へ振り上げる入力列が得られる（`05_gpu_parallel/make_gifs.py` で生成）。
 
 最適化されたトルク波形を見ると、最初に $+5\,\mathrm{N\cdot m}$ で逆側（$+1\,\mathrm{rad}$ 付近）へ振り出し、$t \approx 0.85\,\mathrm{s}$ で $-5\,\mathrm{N\cdot m}$ に切り替えて下をくぐりながら一気に振り上げ、$t \approx 2.0\,\mathrm{s}$ で再び $+5\,\mathrm{N\cdot m}$ へ切り替えて頂点付近で制動するという、エネルギーポンピングの典型的なバンバン制御が自動微分だけで得られている。
 
@@ -244,6 +252,7 @@ MJX-Warp は計算本体を JAX FFI 経由でコンパイル済み Warp CUDA カ
 | [`02_mujoco_warp_direct.py`](02_mujoco_warp_direct.py) | `mujoco_warp` 直接 API（eager / CUDA Graph）と MJX-Warp の API・速度・一致度比較 |
 | [`03_throughput_gpu.py`](03_throughput_gpu.py) | `cartpole.xml` / `box_pile.xml` の CPU `batch`・MJX-JAX・MJX-Warp スループット比較と損益分岐点 |
 | [`04_autodiff.py`](04_autodiff.py) | MJX-JAX + `optax.adam` による振り上げ軌道最適化、有限差分検証、Warp / 拘束の失敗例 |
+| [`make_gifs.py`](make_gifs.py) | 本章のサンプルの挙動を `media/05_gpu_parallel/` に GIF 出力 |
 
 ---
 

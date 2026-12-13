@@ -106,6 +106,10 @@ $$
 
 一度反対側に振ってから勢いをつけて振り上げる、という振る舞いを獲得している（`outputs/06_eval_angles.png`, `outputs/06_policy.gif`）。
 
+![CPU PPO 方策による台車と振り子の振り上げ](../media/06_rl/cpu_policy_swingup.gif)
+
+`mujoco.batch` と PyTorch PPO で学習した方策が、下向きから一度勢いをつけて振り上げ倒立を維持する様子である（`06_rl/make_gifs.py` で生成）。
+
 ### 計算時間の内訳
 
 学習ログには、シミュレーションとニューラルネットの時間を分けて表示している。約 69 s のうち、シミュレーションは約 9 s、ニューラルネット（推論と更新）は約 55 s であった。`mujoco.batch` によってシミュレーションは十分に速くなり、CPU 上ではむしろニューラルネットがボトルネックになっている。シミュレーションと学習を同じ GPU 上で完結させる MJX / MuJoCo Warp + Playground の構成が有効になるのは、まさにこの点である（後半で扱う）。
@@ -120,6 +124,10 @@ $$
 | 質量を $[m/2,\ 2m]$ でランダム化して学習 | 12% | 97% | 100% | 100% | 100% | 100% | 47% | 59% | 100% |
 
 ランダム化した範囲（0.5 から 2.0 倍）の中では、成功率が明確に改善した。範囲の外では結果が不規則である。初期状態のばらつきが小さいため 32 エピソードの結果が互いに強く相関しており、「成功するかしないか」が質量でほぼ決まってしまうためである。範囲外への汎化は保証されない、と読むのが妥当である。
+
+![質量倍率に対するノミナル方策とドメインランダム化方策の比較](../media/06_rl/robustness_masses.gif)
+
+ノミナル学習方策（上段）と質量 $[m/2, 2m]$ でドメインランダム化した方策（下段）を質量倍率 0.25・1.0・2.0 で並べた評価である（`06_rl/make_gifs.py` で生成）。
 
 ## 7. 後半（GPU）：MuJoCo Playground と Brax PPO
 
@@ -165,7 +173,7 @@ CPU 版との設計上の違いは次の 3 点である。
 
 `mujoco_playground` の `dm_control_suite` 用 `CartpoleSwingup` 設定を出発点とし、250 ステップ課題に合わせて `unroll_length = 25`、`num_minibatches = 16`（`batch_size = num_envs // 16`）、`num_updates_per_batch = 16`、`discounting = 0.995`、`learning_rate = 1e-3`、`entropy_cost = 5e-3`、`reward_scaling = 10.0`、`clipping_epsilon = 0.2`、`max_grad_norm = 0.5`、隠れ層 `(64, 64)` の MLP（`normalize_observations=True`）を用いた。OOM 後の GPU メモリ残留を防ぐため、各 `num_envs` は子プロセス（`--worker`）で独立実行している。
 
-![Brax PPO sweep at 3M steps](../outputs/06_ppo_gpu_curves.png)
+![Brax PPO sweep at 3M steps](../media/06_rl/06_ppo_gpu_curves.png)
 
 #### 予算 $3 \times 10^6$ ステップ（CPU 前半と同等予算）
 
@@ -186,7 +194,7 @@ GPU 上の学習は、同じシードでも実行ごとに結果がわずかに�
 | 1,024 | 20,224,000 | 19.26 | 120.12 | 168,370 | 176.2 | 100.0% |
 | 4,096 | 20,480,000 | 18.25 | 36.08 | 567,578 | 173.2 | 100.0% |
 
-![Brax PPO sweep at 20M steps](../outputs/06_ppo_gpu_curves_20m.png)
+![Brax PPO sweep at 20M steps](../media/06_rl/06_ppo_gpu_curves_20m.png)
 
 並列数を増やすと **単位時間あたりのサンプル生成速度（steps/s）** は劇的に上がる一方、**固定ステップ数あたりの更新回数** は減るため、並列数に応じたステップ予算（あるいは `num_updates_per_batch` の調整）が必要になる。4,096 並列では 2,048 万ステップ（約 200 バッチ）の学習本体がわずか 36.08 s で完了し、成功率 100.0% に達した。
 
@@ -206,7 +214,11 @@ $3 \times 10^6$ 予算で最良だった GPU 方策（`num_envs=1024`、`outputs
 - **CPU `CartPoleSwingUpEnv`**：成功率 **100.00%**、平均リターン $189.2 \pm 1.5$、初倒立到達の中央値 $1.46\,\mathrm{s}$
 - 全 $64 \times 250$ ステップにわたる角度軌道の最大差 $\max |\theta_{\mathrm{GPU}} - \theta_{\mathrm{CPU}}|$：$2.609 \times 10^{-3}\,\mathrm{rad}$
 
-![GPU policy evaluation on Playground and CPU](../outputs/06_eval_gpu_angles.png)
+![GPU policy evaluation on Playground and CPU](../media/06_rl/06_eval_gpu_angles.png)
+
+![Playground PPO 方策による振り上げロールアウト](../media/06_rl/gpu_policy_swingup.gif)
+
+Playground 上の Brax PPO で学習した方策（`num_envs=1024`）の決定的な振り上げロールアウトである（`06_rl/make_gifs.py` で生成）。
 
 同じ環境仕様・観測表現・物理モデルで学習した方策は、実装や浮動小数点精度（`float32` と `float64`）が異なってもそのまま転移できる。
 
@@ -221,7 +233,7 @@ $3 \times 10^6$ 予算で最良だった GPU 方策（`num_envs=1024`、`outputs
 | GPU（RTX 5070, 1,024 環境） | 3,072,000 | 3.23（14.8%） | 8.93（41.0%） | 9.64（44.2%） | 0.0（0.0%） | 21.80 |
 | GPU（RTX 5070, 4,096 環境） | 3,072,000 | 0.96（15.2%） | 2.29（36.2%） | 3.07（48.6%） | 0.0（0.0%） | 6.32 |
 
-![CPU vs GPU time breakdown](../outputs/06_time_breakdown_gpu.png)
+![CPU vs GPU time breakdown](../media/06_rl/06_time_breakdown_gpu.png)
 
 この内訳から、CPU と GPU の違いが明確に見える。
 
@@ -235,11 +247,11 @@ MuJoCo Menagerie の四脚ロボット Unitree Go1 を用いた Playground の�
 
 なお、`go1_mjx.xml` はスループット優先で `iterations="1"` を指定しているため、MuJoCo Warp 4.1.0 では未収束警告が毎ステップ標準出力へ出力される。`09_go1_playground.py` では `opt._impl.warn_overflow = 0` でこれを抑止した。その結果、RTX 5070 上で定常時 **約 584 万 steps/s**（5,714,475〜5,844,699 steps/s）に達し、**総壁時計時間 407.7 s（約 6.8 分、学習本体 373.0 s）** で $206,438,400$ ステップを完走した。最終評価リターンは **$28.42 \pm 2.15$** であった。
 
-![Go1 learning curve](../outputs/06_go1_curve.png)
+![Go1 learning curve](../media/06_rl/06_go1_curve.png)
 
-学習済み方策に対して前進＋旋回指令（$v_x = 1.0\,\mathrm{m/s},\ v_y = 0,\ \omega_z = 0.2\,\mathrm{rad/s}$）を与え、`MUJOCO_GL=egl` で `env.render(..., camera="track")` により描画した歩行ロールアウトが `outputs/06_go1.gif` である。
+学習済み方策に対して前進＋旋回指令（$v_x = 1.0\,\mathrm{m/s},\ v_y = 0,\ \omega_z = 0.2\,\mathrm{rad/s}$）を与え、`MUJOCO_GL=egl` で `env.render(..., camera="track")` により描画した歩行ロールアウトが `media/06_rl/06_go1.gif`（`outputs/06_go1.gif` を縮小）である。
 
-![Go1 walking rollout](../outputs/06_go1.gif)
+![Go1 walking rollout](../media/06_rl/06_go1.gif)
 
 ---
 
@@ -264,6 +276,7 @@ MuJoCo Menagerie の四脚ロボット Unitree Go1 を用いた Playground の�
 | [`07_evaluate_gpu.py`](07_evaluate_gpu.py) | 保存済み Brax 方策の Playground（GPU）および CPU 単体環境への転移評価 |
 | [`08_time_breakdown_gpu.py`](08_time_breakdown_gpu.py) | 環境・方策推論・PPO 更新の計算時間内訳計測と CPU 版との比較図生成 |
 | [`09_go1_playground.py`](09_go1_playground.py) | `Go1JoystickFlatTerrain` の学習（2 億ステップ）、曲線、EGL による GIF 描画 |
+| [`make_gifs.py`](make_gifs.py) | 本章（CPU / GPU）のサンプルの挙動を `media/06_rl/` に GIF 出力（`06_go1.gif` 縮小含む） |
 
 ---
 

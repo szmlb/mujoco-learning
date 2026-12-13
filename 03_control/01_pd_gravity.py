@@ -49,8 +49,8 @@ def gravity_torque(model: mujoco.MjModel, scratch: mujoco.MjData, qpos: np.ndarr
     return result
 
 
-def simulate(mode: str) -> tuple[np.ndarray, np.ndarray]:
-    """Run one control law and return (time, joint error history)."""
+def simulate_trajectory(mode: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Run one control law and return (time, joint error history, qpos history)."""
     model = mujoco.MjModel.from_xml_path(model_path("arm3.xml"))
     data = mujoco.MjData(model)
     scratch = mujoco.MjData(model)
@@ -59,6 +59,7 @@ def simulate(mode: str) -> tuple[np.ndarray, np.ndarray]:
     nstep = int(DURATION / model.opt.timestep)
     times = np.zeros(nstep)
     errors = np.zeros((nstep, model.nv))
+    qpos = np.zeros((nstep, model.nq))
     for k in range(nstep):
         # mj_step1 computes everything that depends on (qpos, qvel) only:
         # M, qfrc_bias, qfrc_passive, ... for the *current* state. The control
@@ -73,7 +74,14 @@ def simulate(mode: str) -> tuple[np.ndarray, np.ndarray]:
         data.ctrl[:] = tau
         times[k] = data.time
         errors[k] = e
+        qpos[k] = data.qpos
         mujoco.mj_step2(model, data)
+    return times, errors, qpos
+
+
+def simulate(mode: str) -> tuple[np.ndarray, np.ndarray]:
+    """Run one control law and return (time, joint error history)."""
+    times, errors, _ = simulate_trajectory(mode)
     return times, errors
 
 

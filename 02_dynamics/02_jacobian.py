@@ -25,6 +25,19 @@ def site_position(model: mujoco.MjModel, data: mujoco.MjData, qpos: np.ndarray, 
     return data.site_xpos[site_id].copy()
 
 
+def site_jacobian(
+    model: mujoco.MjModel, data: mujoco.MjData, site_id: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compute translational and rotational site Jacobians (jacp, jacr)."""
+    # mj_jacSite needs kinematics and the com-based quantities.
+    mujoco.mj_kinematics(model, data)
+    mujoco.mj_comPos(model, data)
+    jacp = np.zeros((3, model.nv))
+    jacr = np.zeros((3, model.nv))
+    mujoco.mj_jacSite(model, data, jacp, jacr, site_id)
+    return jacp, jacr
+
+
 def main() -> None:
     model = mujoco.MjModel.from_xml_path(model_path("cartpole.xml"))
     data = mujoco.MjData(model)
@@ -32,13 +45,7 @@ def main() -> None:
 
     q0 = np.array([0.2, 0.5])
     data.qpos[:] = q0
-    # mj_jacSite needs kinematics and the com-based quantities.
-    mujoco.mj_kinematics(model, data)
-    mujoco.mj_comPos(model, data)
-
-    jacp = np.zeros((3, model.nv))  # translational part
-    jacr = np.zeros((3, model.nv))  # rotational part
-    mujoco.mj_jacSite(model, data, jacp, jacr, site_id)
+    jacp, jacr = site_jacobian(model, data, site_id)
 
     # Central finite differences. All joints here are scalar (slide/hinge),
     # so qpos and qvel have the same layout. For free/ball joints use

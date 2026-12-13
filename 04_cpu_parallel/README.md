@@ -77,6 +77,10 @@ for _ in range(1000):
 
 `04_domain_randomization.py` は `expand` で、棒の質量（$\pm 50\%$）、台車の減衰、重力（$\pm 5\%$）を 64 個のシミュレーションそれぞれで変え、同じ開ループ制御を与える。`body_mass` は `mj_setConst` の入力なので、変更後に `set_const()` を呼ぶ。すると `body_subtreemass` などの導出量もシミュレーションごとの値になる。結果の軌道のばらつき（`outputs/04_domain_randomization.png`）は、モデル誤差に対する開ループ制御の弱さを示す。
 
+![ドメインランダム化した 6 世界の挙動](../media/04_cpu_parallel/domain_randomization.gif)
+
+棒の質量と台車減衰を変えた 6 通りの世界（全 64 世界から抽出）に同じ開ループ入力を与えたとき、軌道が大きく分かれる様子である（`04_cpu_parallel/make_gifs.py` で生成）。
+
 ## 6. 予測サンプリングによる振り上げ制御
 
 `05_predictive_sampling.py` は、`mujoco.batch` をサンプリング型モデル予測制御のプランナとして使う例である（Howell et al., 2022, *Predictive Sampling: Real-time Behaviour Synthesis with MuJoCo*）。
@@ -95,6 +99,10 @@ $$
 
 $\theta = 0$ が倒立状態である。下向きから 2 秒程度で振り上げて倒立を維持し、計画は 4 コアで約 $2.2 \times 10^6$ steps/s で回る（`outputs/04_predictive_sampling.png`）。強化学習の前に、「並列シミュレーションで方策を評価して改善する」という構造を最小の形で体験できる。
 
+![予測サンプリングによる台車と振り子の振り上げ](../media/04_cpu_parallel/predictive_sampling.gif)
+
+128 本の予測ロールアウトから毎ステップ最良の入力列を選び、振り子を倒立させて維持する閉ループ制御である（`04_cpu_parallel/make_gifs.py` で生成）。
+
 ## サンプル一覧
 
 | ファイル | 内容 |
@@ -104,6 +112,7 @@ $\theta = 0$ が倒立状態である。下向きから 2 秒程度で振り上�
 | `03_throughput.py` | 単純ループ、`mujoco.rollout`、`mujoco.batch` の速度比較 |
 | `04_domain_randomization.py` | `expand` と `set_const` によるパラメータのランダム化 |
 | `05_predictive_sampling.py` | 予測サンプリングによる台車と振り子の振り上げ |
+| `make_gifs.py` | 本章のサンプルの挙動を `media/04_cpu_parallel/` に GIF 出力 |
 
 ## 参考
 

@@ -14,6 +14,7 @@ import os
 
 os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -32,7 +33,7 @@ import optax
 import warp as wp
 from mujoco import mjx
 
-from common.paths import model_path, output_path
+from common.paths import media_path, model_path, output_path
 
 DT = 0.01
 NSTEP = 230  # 2.30 s horizon
@@ -42,9 +43,8 @@ LR = 0.1
 FD_EPS = 5e-3
 
 
-def main() -> None:
-    wp.config.quiet = True
-
+def build_swingup_problem():
+    """Set up pendulum.xml on MJX-JAX and return (model, loss_fn, eval_trajectory)."""
     m = mujoco.MjModel.from_xml_path(model_path("pendulum.xml"))
     # Use dt=0.01 s (230 steps = 2.30 s) so reverse-mode AD over the full
     # horizon runs quickly while remaining accurate under RK4.
@@ -79,6 +79,76 @@ def main() -> None:
         _, (thetas, thetadots, ctrls) = jax.lax.scan(step_body, dx0, ctrl_seq)
         return thetas, thetadots, ctrls
 
+    return m, loss_fn, eval_trajectory
+
+
+def optimize_swingup(
+    snapshot_iters: tuple[int, ...] = (), verbose: bool = True
+) -> dict:
+    """Run Adam trajectory optimization and return trajectory, loss history, and snapshots."""
+    wp.config.quiet = True
+    m, loss_fn, eval_trajectory = build_swingup_problem()
+
+    # Start slightly away from 0 to avoid the exact saddle point at theta=0.
+    params = 0.3 * jnp.sin(jnp.linspace(0.0, 2.0 * jnp.pi, NSTEP))[:, None]
+    optimizer = optax.adam(LR)
+    opt_state = optimizer.init(params)
+
+    @jax.jit
+    def update(
+        p: jax.Array, state: optax.OptState
+    ) -> tuple[jax.Array, optax.OptState, jax.Array, jax.Array]:
+        loss, grads = jax.value_and_grad(loss_fn)(p)
+        updates, state = optimizer.update(grads, state)
+        p = optax.apply_updates(p, updates)
+        return p, state, loss, jnp.linalg.norm(grads)
+
+    snap_set = set(snapshot_iters)
+    snapshots: dict[int, tuple[float, np.ndarray]] = {}
+    loss_hist = []
+    t0 = time.perf_counter()
+    for it in range(ADAM_STEPS + 1):
+        prev_params = params
+        params, opt_state, loss_val, grad_norm = update(params, opt_state)
+        if it in snap_set:
+            # iter 0 records the initial trajectory (matching loss_val); later iters record updated params.
+            snap_p = prev_params if it == 0 else params
+            th, _, _ = eval_trajectory(snap_p)
+            snap_loss = float(loss_val) if it == 0 else float(loss_fn(snap_p))
+            snapshots[it] = (snap_loss, np.asarray(th))
+        if verbose:
+            if it == 0:
+                jax.block_until_ready(loss_val)
+                t_first = time.perf_counter() - t0
+                print(
+                    f"  iter {it:3d}: loss={float(loss_val):.6f}, "
+                    f"|grad|={float(grad_norm):.4f} (incl. JIT {t_first:.2f}s)"
+                )
+            elif it % 50 == 0:
+                print(
+                    f"  iter {it:3d}: loss={float(loss_val):.6f}, "
+                    f"|grad|={float(grad_norm):.4f}"
+                )
+        loss_hist.append(float(loss_val))
+    jax.block_until_ready(params)
+    wall_s = time.perf_counter() - t0
+
+    thetas, thetadots, ctrls = eval_trajectory(params)
+    return {
+        "model": m,
+        "loss_hist": loss_hist,
+        "thetas": np.asarray(thetas),
+        "thetadots": np.asarray(thetadots),
+        "ctrls": np.asarray(ctrls),
+        "snapshots": snapshots,
+        "wall_s": wall_s,
+    }
+
+
+def main() -> None:
+    wp.config.quiet = True
+
+    m, loss_fn, _ = build_swingup_problem()
     loss_jit = jax.jit(loss_fn)
     vg_jit = jax.jit(jax.value_and_grad(loss_fn))
 
@@ -104,39 +174,13 @@ def main() -> None:
     print(f"Max relative error across checked steps: {max(rel_errors):.3e}")
 
     # --- 2. Trajectory optimization with optax.adam ---
-    # Start slightly away from 0 to avoid the exact saddle point at theta=0.
-    params = 0.3 * jnp.sin(jnp.linspace(0.0, 2.0 * jnp.pi, NSTEP))[:, None]
-    optimizer = optax.adam(LR)
-    opt_state = optimizer.init(params)
-
-    @jax.jit
-    def update(
-        p: jax.Array, state: optax.OptState
-    ) -> tuple[jax.Array, optax.OptState, jax.Array, jax.Array]:
-        loss, grads = jax.value_and_grad(loss_fn)(p)
-        updates, state = optimizer.update(grads, state)
-        p = optax.apply_updates(p, updates)
-        return p, state, loss, jnp.linalg.norm(grads)
-
     print(f"\n=== Optimizing {NSTEP}-step swing-up ({NSTEP * DT:.2f} s) with optax.adam ===")
-    loss_hist = []
-    t0 = time.perf_counter()
-    for it in range(ADAM_STEPS + 1):
-        params, opt_state, loss_val, grad_norm = update(params, opt_state)
-        if it == 0:
-            jax.block_until_ready(loss_val)
-            t_first = time.perf_counter() - t0
-            print(f"  iter {it:3d}: loss={float(loss_val):.6f}, |grad|={float(grad_norm):.4f} (incl. JIT {t_first:.2f}s)")
-        elif it % 50 == 0:
-            print(f"  iter {it:3d}: loss={float(loss_val):.6f}, |grad|={float(grad_norm):.4f}")
-        loss_hist.append(float(loss_val))
-    jax.block_until_ready(params)
-    print(f"Total optimization wall time: {time.perf_counter() - t0:.2f} s")
-
-    thetas, thetadots, ctrls = eval_trajectory(params)
-    thetas_np = np.asarray(thetas)
-    thetadots_np = np.asarray(thetadots)
-    ctrls_np = np.asarray(ctrls)
+    res = optimize_swingup(verbose=True)
+    loss_hist = res["loss_hist"]
+    thetas_np = res["thetas"]
+    thetadots_np = res["thetadots"]
+    ctrls_np = res["ctrls"]
+    print(f"Total optimization wall time: {res['wall_s']:.2f} s")
     print(
         f"Terminal state: theta={thetas_np[-1]:.4f} rad "
         f"(cos(theta)={np.cos(thetas_np[-1]):.5f}), "
@@ -171,6 +215,7 @@ def main() -> None:
     out_plot = output_path("05_gpu_parallel/autodiff_pendulum.png")
     out_plot.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_plot, dpi=150)
+    shutil.copy2(out_plot, media_path("05_gpu_parallel", "autodiff_pendulum.png"))
     print(f"Saved plot: {out_plot}")
 
     # --- 4. Demonstrate why MJX-Warp cannot be differentiated with jax.grad ---

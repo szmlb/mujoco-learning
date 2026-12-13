@@ -81,8 +81,8 @@ def simulate(mode: str) -> dict:
     kp_pd, kd_pd = KP * np.diag(mass0), KD * np.diag(mass0)
 
     nstep = int(DURATION / model.opt.timestep)
-    log = {"t": np.zeros(nstep), "e": np.zeros((nstep, 3)), "tau": np.zeros((nstep, 3)),
-           "diff_a_b": 0.0, "diff_naive_b": 0.0}
+    log = {"t": np.zeros(nstep), "e": np.zeros((nstep, 3)), "q": np.zeros((nstep, 3)),
+           "tau": np.zeros((nstep, 3)), "diff_a_b": 0.0, "diff_naive_b": 0.0}
     for k in range(nstep):
         mujoco.mj_step1(model, data)  # M, qfrc_bias, qfrc_passive for this state
         q_d, v_d, a_d = reference(q_home, data.time)
@@ -101,6 +101,7 @@ def simulate(mode: str) -> dict:
         data.ctrl[:] = tau
         log["t"][k] = data.time
         log["e"][k] = e
+        log["q"][k] = data.qpos
         log["tau"][k] = tau
         mujoco.mj_step2(model, data)
     return log

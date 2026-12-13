@@ -34,6 +34,10 @@ $$
 
 さらに台車と振り子について、$M\ddot{q} + c$ と右辺の力の和が機械精度（$10^{-16}$ 程度）で一致することを確認する。
 
+![MuJoCo と解析解の単振り子の比較](../media/02_dynamics/pendulum_analytic.gif)
+
+`01_equation_of_motion.py` と同じ単振り子の運動について、MuJoCo と解析的な運動方程式の数値積分を並べて比較している（`02_dynamics/make_gifs.py` で生成）。
+
 ## 3. 逆動力学
 
 `mj_inverse` は、与えた $\ddot{q}$ を実現するのに必要な力
@@ -62,9 +66,14 @@ $$
 
 と比較し、誤差が $10^{-10}$ 程度であることを確認する。自由関節や球関節を含む場合は `qpos` が四元数を含むため、単純に $e_i$ を足すのではなく `mj_integratePos` で接空間方向に摂動させる必要がある。
 
+![ヤコビアンで計算した先端サイト速度の可視化](../media/02_dynamics/jacobian_velocity.gif)
+
+`mj_jacSite` で得た並進ヤコビアンから計算した振り子先端の速度ベクトル ${}^W v_E = {}^W J_{E,p}\,\dot{q}$ を緑の矢印で表示している（`02_dynamics/make_gifs.py` で生成）。
+
 ## サンプル一覧
 
 | ファイル | 内容 |
 | --- | --- |
 | `01_equation_of_motion.py` | 慣性行列とバイアス力の解析解との照合、力の釣り合い、`mj_inverse` |
 | `02_jacobian.py` | `mj_jacSite` と有限差分の比較 |
+| `make_gifs.py` | 本章のサンプルの挙動を `media/02_dynamics/` に GIF 出力 |

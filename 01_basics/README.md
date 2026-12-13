@@ -36,9 +36,17 @@ $$
 
 `Euler` と `implicitfast` が同じ値になるのは、両者の違いが速度に依存する力（減衰など）の扱いだけだからである。このモデルには減衰がないので、両者は一致する。減衰の大きいモデルや、アクチュエータに速度ゲインがあるモデルでは `implicitfast` の方が安定する。MuJoCo の公式ドキュメントも、多くの場合 `implicitfast` を推奨している。
 
+![Euler と RK4 による振り子のエネルギー誤差比較](../media/01_basics/integrators_pendulum.gif)
+
+水平から放した単振り子の 20 秒間の挙動について、`Euler` と `RK4` のエネルギー誤差 $E(t) - E(0)$ を並べて示している（`01_basics/make_gifs.py` で生成）。
+
 ## 4. オフスクリーン描画
 
 `mujoco.Renderer` を使うと、ウィンドウなしで画像を得られる。`03_render_offscreen.py` は台車と振り子の 3 秒間の動きを GIF に保存する。カメラは `mjvCamera` の `lookat`, `distance`, `azimuth`, `elevation` で指定する。
+
+![台車と振り子の自由振動](../media/01_basics/cartpole_free.gif)
+
+下向きの初期姿勢から振り子に初速を与えた自由運動の描画例である（`01_basics/make_gifs.py` で生成）。
 
 ## サンプル一覧
 
@@ -47,3 +55,4 @@ $$
 | `01_model_and_data.py` | サイズ、名前と ID、キーフレーム、`mj_forward`、`mj_step`、パラメータの書き換え |
 | `02_integrators_and_energy.py` | 積分器ごとのエネルギー誤差（`outputs/01_energy_drift.png`） |
 | `03_render_offscreen.py` | オフスクリーン描画（`outputs/01_cartpole.gif`） |
+| `make_gifs.py` | 本章のサンプルの挙動を `media/01_basics/` に GIF 出力 |

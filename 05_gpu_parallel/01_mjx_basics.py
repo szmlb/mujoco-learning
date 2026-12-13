@@ -66,6 +66,22 @@ def rollout_mjx(
     return dx_final
 
 
+def rollout_mjx_qpos(
+    mx: mjx.Model,
+    dx_init: mjx.Data,
+    nstep: int,
+) -> jax.Array:
+    """Step a batched mjx.Data for nstep steps and return qpos of shape (nstep, nworld, nq)."""
+    vmap_step = jax.vmap(mjx.step, in_axes=(None, 0))
+
+    def body(dx: mjx.Data, _: None) -> tuple[mjx.Data, jax.Array]:
+        dx_next = vmap_step(mx, dx)
+        return dx_next, dx_next.qpos
+
+    _, qpos_traj = jax.lax.scan(body, dx_init, None, length=nstep)
+    return qpos_traj
+
+
 def main() -> None:
     wp.config.quiet = True
 

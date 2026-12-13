@@ -37,7 +37,8 @@ import numpy as np
 import warp as wp
 from mujoco import batch, mjx
 
-from common.paths import model_path, output_path
+import shutil
+from common.paths import media_path, model_path, output_path
 
 NWORLDS = [1, 16, 64, 256, 1024, 4096, 16384]
 NSTEP = 200
@@ -355,8 +356,10 @@ def main() -> None:
 
     csv_out = output_path("05_gpu_parallel/throughput.csv")
     plot_out = output_path("05_gpu_parallel/throughput.png")
+    media_plot = media_path("05_gpu_parallel", "throughput.png")
     save_csv(rows, csv_out)
     save_plot(rows, plot_out)
+    shutil.copy2(plot_out, media_plot)
 
     print("\n=== Break-even nworld (GPU > CPU mujoco.batch) ===")
     for fname, _, _ in MODELS:

@@ -25,8 +25,10 @@ INTEGRATORS = {
 }
 
 
-def simulate(integrator: int, timestep: float, duration: float) -> tuple[np.ndarray, np.ndarray]:
-    """Simulate the pendulum from horizontal and return (time, total energy)."""
+def simulate_trajectory(
+    integrator: int, timestep: float, duration: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Simulate the pendulum from horizontal and return (time, total energy, qpos)."""
     model = mujoco.MjModel.from_xml_path(model_path("pendulum.xml"))
     model.opt.integrator = integrator
     model.opt.timestep = timestep
@@ -39,11 +41,19 @@ def simulate(integrator: int, timestep: float, duration: float) -> tuple[np.ndar
     nstep = int(round(duration / timestep))
     times = np.empty(nstep)
     energy = np.empty(nstep)
+    qpos = np.empty((nstep, model.nq))
     for k in range(nstep):
         mujoco.mj_step(model, data)
         times[k] = data.time
         # data.energy = [potential, kinetic]
         energy[k] = data.energy.sum()
+        qpos[k] = data.qpos
+    return times, energy, qpos
+
+
+def simulate(integrator: int, timestep: float, duration: float) -> tuple[np.ndarray, np.ndarray]:
+    """Simulate the pendulum from horizontal and return (time, total energy)."""
+    times, energy, _ = simulate_trajectory(integrator, timestep, duration)
     return times, energy
 
 

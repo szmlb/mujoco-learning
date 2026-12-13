@@ -18,6 +18,7 @@ import argparse
 import functools
 import json
 import pickle
+import shutil
 import subprocess
 import sys
 import time
@@ -40,7 +41,7 @@ import numpy as np
 import warp as wp
 
 from cartpole_env import EPISODE_STEPS, FRAME_SKIP
-from common.paths import output_path
+from common.paths import media_path, output_path
 from playground_cartpole import PlaygroundCartPoleSwingUp, ensure_brax_jax_compat
 
 # Hyperparameters (adapted from mujoco_playground dm_control_suite CartpoleSwingup):
@@ -392,6 +393,8 @@ def main() -> None:
     fig_out = output_path(args.fig_name)
     save_csv(results, csv_out)
     save_curves(results, fig_out, f"impl={args.impl}, budget={args.num_timesteps:,}")
+    if not args.fig_name.startswith("_smoke_"):
+        shutil.copy2(fig_out, media_path("06_rl", args.fig_name))
 
     print("\n=== Sweep Summary ===")
     print(

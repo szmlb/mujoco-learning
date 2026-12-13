@@ -27,6 +27,19 @@ MuJoCo とその周辺ツールの使い方を、解説とサンプルコード�
 
 今後の進め方と進捗は [ROADMAP.md](ROADMAP.md) にまとめている。
 
+## ギャラリー
+
+各章の代表的なシミュレーション結果を以下に示す（`bash scripts/make_gifs.sh` で `media/` 以下に生成）。
+
+| 章 | 内容 | プレビュー |
+| --- | --- | --- |
+| [01_basics](01_basics/) | 積分器の比較（Euler vs RK4）と台車・振り子の自由振動 | ![積分器の比較](media/01_basics/integrators_pendulum.gif) ![自由振動](media/01_basics/cartpole_free.gif) |
+| [02_dynamics](02_dynamics/) | 単振り子の解析解比較とサイト速度ヤコビアン | ![解析解との比較](media/02_dynamics/pendulum_analytic.gif) ![ヤコビアン速度](media/02_dynamics/jacobian_velocity.gif) |
+| [03_control](03_control/) | 計算トルク法と操作空間制御（円軌道・零空間制御） | ![計算トルク法](media/03_control/computed_torque.gif) ![操作空間制御](media/03_control/osc_circle.gif) |
+| [04_cpu_parallel](04_cpu_parallel/) | `mujoco.batch` のドメインランダム化と予測サンプリング | ![ドメインランダム化](media/04_cpu_parallel/domain_randomization.gif) ![予測サンプリング](media/04_cpu_parallel/predictive_sampling.gif) |
+| [05_gpu_parallel](05_gpu_parallel/) | MJX-Warp の接触並列ロールアウトと MJX-JAX 自動微分 | ![MJX-Warp 並列](media/05_gpu_parallel/mjx_box_pile.gif) ![自動微分最適化](media/05_gpu_parallel/autodiff_pendulum.gif) |
+| [06_rl](06_rl/) | PPO による振り上げ学習と Go1 歩行学習 | ![CPU PPO 振り上げ](media/06_rl/cpu_policy_swingup.gif) ![Go1 歩行](media/06_rl/06_go1.gif) |
+
 ## 並列化の全体像
 
 MuJoCo で多数のシミュレーションを同時に動かす手段は、現在大きく 2 系統ある。
@@ -43,9 +56,10 @@ conda activate ai             # see 00_setup
 python 01_basics/01_model_and_data.py
 bash scripts/run_cpu_samples.sh   # run every CPU sample as a smoke test
 bash scripts/run_gpu_samples.sh   # run every GPU sample (05_gpu_parallel)
+bash scripts/make_gifs.sh         # regenerate simulation GIFs in media/
 ```
 
-出力画像は `outputs/` に保存される（git 管理外）。
+出力画像は `outputs/` に保存され（git 管理外）、README に埋め込む GIF と図は `media/` に保存される（git 管理対象）。
 
 ## 表記
 

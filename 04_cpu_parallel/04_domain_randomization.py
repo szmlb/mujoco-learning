@@ -26,7 +26,8 @@ from common.paths import model_path, output_path
 NSIM, NSTEP = 64, 300
 
 
-def main() -> None:
+def run_domain_randomization() -> dict:
+    """Run 64 domain-randomized cartpoles with identical open-loop control."""
     model = mujoco.MjModel.from_xml_path(model_path("cartpole.xml"))
     rng = np.random.default_rng(0)
     sims = batch.Batch(model, NSIM)
@@ -46,8 +47,7 @@ def main() -> None:
     # body_mass is an input of mj_setConst (derived quantities such as
     # body_subtreemass depend on it), so recompute the constants per sim.
     sims.set_const()
-    # set_const() made the derived constants per-simulation as well.
-    print(f"body_subtreemass of the cart, first 4 sims: {sims.expanded('body_subtreemass')[:4, model.body('cart').id]}")
+    subtreemass = sims.expanded("body_subtreemass").copy()
 
     # A bang-bang open-loop push, identical for every simulation.
     t = np.arange(NSTEP) * model.opt.timestep
@@ -56,7 +56,22 @@ def main() -> None:
 
     sims.reset(keyframe=model.key("down").id)
     rec = sims.rollout(NSTEP, control=control, record=("qpos",))
-    qpos = rec["qpos"]  # (nsim, nstep, nq)
+    return {
+        "model": model,
+        "t": t,
+        "qpos": rec["qpos"],
+        "pole_mass": body_mass[:, pole].copy(),
+        "cart_damping": dof_damping[:, 0].copy(),
+        "gravity_z": gravity[:, 2].copy(),
+        "subtreemass": subtreemass,
+    }
+
+
+def main() -> None:
+    res = run_domain_randomization()
+    model, t, qpos = res["model"], res["t"], res["qpos"]
+    # set_const() made the derived constants per-simulation as well.
+    print(f"body_subtreemass of the cart, first 4 sims: {res['subtreemass'][:4, model.body('cart').id]}")
 
     fig, axes = plt.subplots(2, 1, figsize=(7, 5), sharex=True)
     for i in range(NSIM):

@@ -20,6 +20,7 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 
 import argparse
 import functools
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -42,7 +43,8 @@ import numpy as np
 from PIL import Image
 import warp as wp
 
-from common.paths import output_path
+from common.gif import resize_gif
+from common.paths import media_path, output_path
 from playground_cartpole import ensure_brax_jax_compat
 
 
@@ -196,6 +198,11 @@ def main() -> None:
     render_env = registry.load("Go1JoystickFlatTerrain")
     disable_warp_overflow_warnings(render_env)
     render_rollout(render_env, make_policy, params, gif_out, n_steps=50 if args.quick else 200)
+    if not args.quick:
+        if not args.fig_name.startswith("_smoke_"):
+            shutil.copy2(curve_out, media_path("06_rl", args.fig_name))
+        if not args.gif_name.startswith("_smoke_"):
+            resize_gif(gif_out, media_path("06_rl", args.gif_name), max_width=320)
 
     final_rew = float(metrics.get("eval/episode_reward", history[-1]["reward"]))
     print(f"\nGo1 final eval reward: {final_rew:.2f}")
