@@ -10,7 +10,7 @@ Saves:
   - outputs/06_go1.gif
 
 Run from the repository root:
-    MUJOCO_GL=egl conda run --no-capture-output -n ai python 06_rl/09_go1_playground.py
+    MUJOCO_GL=egl python 06_rl/09_go1_playground.py
 """
 
 import os

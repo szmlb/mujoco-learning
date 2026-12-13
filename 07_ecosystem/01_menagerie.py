@@ -9,7 +9,7 @@ Demonstrates:
     5. Stepping briefly from each robot's home/stand keyframe and rendering PNG stills.
 
 Run from the repository root:
-    MUJOCO_GL=egl conda run --no-capture-output -n ai python 07_ecosystem/01_menagerie.py
+    MUJOCO_GL=egl python 07_ecosystem/01_menagerie.py
 """
 
 from __future__ import annotations

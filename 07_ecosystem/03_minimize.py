@@ -12,7 +12,7 @@ Also includes a small non-IK demonstration: fitting pendulum damping and initial
 angle from a synthetic tip trajectory using mujoco.minimize.least_squares.
 
 Run from the repository root:
-    conda run --no-capture-output -n ai python 07_ecosystem/03_minimize.py
+    python 07_ecosystem/03_minimize.py
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """Generate GIFs for chapter 03_control in media/03_control/.
 
 Run from the repository root:
-    MUJOCO_GL=egl conda run --no-capture-output -n ai python 03_control/make_gifs.py
+    MUJOCO_GL=egl python 03_control/make_gifs.py
 """
 
 import importlib

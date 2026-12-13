@@ -1,7 +1,7 @@
 """Generate GIFs for chapter 05_gpu_parallel in media/05_gpu_parallel/.
 
 Run from the repository root:
-    XLA_PYTHON_CLIENT_PREALLOCATE=false MUJOCO_GL=egl conda run --no-capture-output -n ai python 05_gpu_parallel/make_gifs.py
+    XLA_PYTHON_CLIENT_PREALLOCATE=false MUJOCO_GL=egl python 05_gpu_parallel/make_gifs.py
 """
 
 import os

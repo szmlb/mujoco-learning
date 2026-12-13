@@ -6,13 +6,13 @@ CPU の `mujoco.batch` が数十〜数千並列で威力を発揮するのに対
 
 ### 1.1 パッケージ導入
 
-既存の `ai` 環境（PyTorch cu128 や `datasets` / `lerobot` と共有）に GPU 版 MJX と Playground を導入したコマンドは次のとおりである。
+GPU 版 MJX と Playground は `gpu` の extras で入る（[00_setup](../00_setup/) 参照）。
 
 ```bash
-conda run -n ai pip install "mujoco-mjx[warp]" playground "jax[cuda12]" "fsspec==2026.2.0"
+pip install -e ".[gpu]"   # mujoco-mjx[warp], playground, jax[cuda12]
 ```
 
-`fsspec==2026.2.0` を明示的に固定しているのは、`datasets` / `lerobot` が要求する `fsspec` のバージョンと衝突して既存環境が壊れるのを防ぐためである。また、JAX は既定で GPU メモリの大半（約 75%）を事前確保するため、Warp の CUDA メモリプールと VRAM を奪い合わないよう、各スクリプトでは `jax` のインポート前に次を設定している。
+PyTorch の CUDA 版などと同じ環境に入れる場合は、`pip install --dry-run -e ".[gpu]"` で既存のパッケージが上書きされないか先に確かめる。JAX は既定で GPU メモリの大半（約 75%）を事前確保するため、Warp の CUDA メモリプールと VRAM を奪い合わないよう、各スクリプトでは `jax` のインポート前に次を設定している。
 
 ```python
 import os
@@ -21,14 +21,14 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 
 ### 1.2 検証環境
 
-本章の数値と図は、すべて次のローカルワークステーションで実測した結果である。
+本章の数値と図は、すべて次の環境で実測した結果である。
 
 | 項目 | 仕様・バージョン |
 | --- | --- |
 | CPU | Intel Core i7-14700F（20 コア 28 スレッド） |
 | GPU | NVIDIA GeForce RTX 5070（12 GB VRAM / 12,227 MiB） |
 | GPU ドライバ / CUDA | 580.178.04（Warp 認識：CUDA Toolkit 13.4, Driver 13.0） |
-| Python / 環境 | Python 3.12（conda `ai` 環境） |
+| Python | 3.12 |
 | `mujoco` / `mujoco-mjx` | 4.1.0 |
 | `jax` | 0.12.1 |
 | `warp-lang` | 1.19.0 |

@@ -1,6 +1,6 @@
 # MuJoCo Studio（`mujoco-studio`）ガイド
 
-MuJoCo 4.0.0 以降では、GUI アプリケーションとビューアが `mujoco-core` から分離され、`mujoco-studio` パッケージとして提供される（00 章参照）。本環境（`ai`、MuJoCo 4.1.0）には `mujoco-studio 4.1.0` と `mujoco-studio-wasm 4.1.0` が導入されている。
+MuJoCo 4.0.0 以降では、GUI アプリケーションとビューアが `mujoco-core` から分離され、`mujoco-studio` パッケージとして提供される（00 章参照）。本章は `mujoco-studio 4.1.0` と `mujoco-studio-wasm 4.1.0` で確認した。
 
 ## 1. ローカル起動と `--gfx` バックエンド
 
@@ -16,24 +16,24 @@ mujoco-studio [--model M] [--plugins a.py,b.py] \
 デスクトップ環境（手元の X11 / Wayland やローカルのウィンドウ環境）がある場合は、そのままモデルを指定してネイティブビューアを起動できる。
 
 ```bash
-conda run -n ai mujoco-studio models/arm3.xml
+mujoco-studio models/arm3.xml
 ```
 
-## 2. SSH / Tailscale 越しの Web ビューア（`--gfx web`）
+## 2. リモートからの Web ビューア（`--gfx web`）
 
-ヘッドレスの Linux ワークステーションや、SSH / Tailscale 越しにリモートから可視化したい場合は、`--gfx web` を指定する。`launch_web.py` は Filament やデスクトップのウィンドウシステムに依存せず、`mujoco_studio_wasm`（Emscripten でビルドされた WebAssembly クライアント：`index.html`、`web_client.js`、`web_client.wasm`）をブラウザへ配信する HTTP / WebSocket サーバとして動作する。
+ヘッドレスの Linux ワークステーションや、SSH や VPN 越しにリモートから可視化したい場合は、`--gfx web` を指定する。`launch_web.py` は Filament やデスクトップのウィンドウシステムに依存せず、`mujoco_studio_wasm`（Emscripten でビルドされた WebAssembly クライアント：`index.html`、`web_client.js`、`web_client.wasm`）をブラウザへ配信する HTTP / WebSocket サーバとして動作する。
 
 ```bash
-# ポート 8080 で待機（Tailscale 等の到達可能なインタフェースからも接続可）
-conda run --no-capture-output -n ai mujoco-studio --gfx web --port 8080 models/arm3.xml
+# ポート 8080 で待機（ネットワーク上の到達可能なインタフェースからも接続可）
+mujoco-studio --gfx web --port 8080 models/arm3.xml
 ```
 
-- 起動後にブラウザで `http://<ホスト名またはTailscale IP>:8080/` を開くと、ブラウザ側の WASM クライアント上で 3D 描画・操作ができる（物理計算はサーバ側の Python / C++ で実行される）。
+- 起動後にブラウザで `http://<ホスト名または IP アドレス>:8080/` を開くと、ブラウザ側の WASM クライアント上で 3D 描画・操作ができる（物理計算はサーバ側の Python / C++ で実行される）。
 - **セキュリティ上の注意**：`--gfx web` は既定では認証も暗号化も持たないため、アクセス可能なネットワーク上の誰もが接続でき、ログやファイルパスも見える旨の警告が表示される。インターネットや共有 LAN に晒す場合は `--private` を付けて `localhost` のみにバインドし、SSH ポートフォワーディング経由で開くのが安全である。
 
 ```bash
 # サーバ側（localhost のみ許可）
-conda run --no-capture-output -n ai mujoco-studio --gfx web --port 8080 --private models/arm3.xml
+mujoco-studio --gfx web --port 8080 --private models/arm3.xml
 
 # クライアント側
 ssh -L 8080:localhost:8080 <user>@<host>
@@ -53,7 +53,7 @@ ssh -L 8080:localhost:8080 <user>@<host>
 | `Plugin1,Plugin2,...` | カンマ区切りで指定したプラグインクラス名のみ |
 
 ```bash
-conda run --no-capture-output -n ai mujoco-studio \
+mujoco-studio \
   --gfx web --port 8080 --private \
   --hot_reload plugins,model \
   --plugins 07_ecosystem/06_studio_plugin.py models/arm3.xml

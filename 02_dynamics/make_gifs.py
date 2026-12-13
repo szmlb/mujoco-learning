@@ -1,7 +1,7 @@
 """Generate GIFs for chapter 02_dynamics in media/02_dynamics/.
 
 Run from the repository root:
-    MUJOCO_GL=egl conda run --no-capture-output -n ai python 02_dynamics/make_gifs.py
+    MUJOCO_GL=egl python 02_dynamics/make_gifs.py
 """
 
 import importlib

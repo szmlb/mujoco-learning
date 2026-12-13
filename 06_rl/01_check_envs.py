@@ -4,7 +4,7 @@
 2. The batch environment reproduces the single environment bit for bit.
 3. Throughput of single vs batch environment with random actions.
 
-Run from the repository root in the `ai` conda env (gymnasium, torch):
+Run from the repository root (requires the `rl` extras: gymnasium, torch):
     python 06_rl/01_check_envs.py
 """
 

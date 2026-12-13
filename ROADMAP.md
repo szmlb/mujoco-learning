@@ -17,7 +17,7 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 - コード中のコメントと docstring は英語で書く。
 - アイコンや絵文字は使わない。
 - 数式は LaTeX で書く。座標系は ${}^A X_B$（左上が基準座標系、右下が対象の座標系）、点の間のベクトルは ${}^A p_{B \rightarrow C}$ と書く。
-- サンプルはレポジトリのルートから、conda の `ai` 環境で `python <chapter>/<file>.py`（または `conda run -n ai python ...`）として実行する。図は `outputs/`（git 管理外）に保存する。
+- サンプルはレポジトリのルートから `python <chapter>/<file>.py` として実行する（環境構築は 00_setup）。図は `outputs/`（git 管理外）に保存する。
 - 解説に載せる数値（速度、成功率など）は、実際に実行した結果だけを書く。実行環境（CPU コア数、GPU の型番）も併記する。
 - MuJoCo の API やバージョンに関する記述は、公式の changelog とドキュメントで確認してから書く。
 
@@ -25,7 +25,7 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 
 | 章 | 状態 | 備考 |
 | --- | --- | --- |
-| 00_setup | 完了 | conda の `ai` 環境（2026-12-13 に uv から移行）、パッケージ構成（4.0 で分割）、描画、GPU の準備 |
+| 00_setup | 完了 | Python 環境（`pyproject.toml` の extras）、パッケージ構成（4.0 で分割）、描画、GPU の準備 |
 | 01_basics | 完了 | `mjModel` / `mjData`、積分器とエネルギー、オフスクリーン描画 |
 | 02_dynamics | 完了 | 運動方程式の照合、`mj_inverse`、`mj_jacSite` と有限差分 |
 | 03_control | 完了 | PD と重力補償、計算トルク法（`mj_fullM` / `mj_inverse`）、操作空間制御（3 リンクアーム `arm3.xml`）、アクチュエータと陰的積分、`gravcomp`。2026-12-13 にローカルで実行を確認 |
@@ -37,7 +37,7 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 
 CPU の章は、クラウド環境（4 コア、GPU なし、MuJoCo 4.1.0、Python 3.12）で全サンプルの実行を確認済みである。
 
-2026-12-13 に、ローカルのワークステーション（Intel Core i7-14700F、20 コア 28 スレッド、RTX 5070、conda の `ai` 環境：MuJoCo 4.1.0、Python 3.12、torch 2.10.0+cu128、gymnasium 1.2.3）でも CPU の全サンプル（`scripts/run_cpu_samples.sh`）と 06 章前半（`01_check_envs.py`、`02_train_ppo.py`、`03_evaluate.py`）の実行を確認した。PPO の学習（$3 \times 10^6$ ステップ）は 43 s（うちシミュレーション 3.9 s、ニューラルネット 34.0 s）、評価の成功率は 100 % であった。
+2026-12-13 に、ローカルのワークステーション（Intel Core i7-14700F、20 コア 28 スレッド、RTX 5070、MuJoCo 4.1.0、Python 3.12、torch 2.10.0+cu128、gymnasium 1.2.3）でも CPU の全サンプル（`scripts/run_cpu_samples.sh`）と 06 章前半（`01_check_envs.py`、`02_train_ppo.py`、`03_evaluate.py`）の実行を確認した。PPO の学習（$3 \times 10^6$ ステップ）は 43 s（うちシミュレーション 3.9 s、ニューラルネット 34.0 s）、評価の成功率は 100 % であった。
 
 ## 4. 残りの章の進め方と順番
 
@@ -58,7 +58,7 @@ CPU の章は、クラウド環境（4 コア、GPU なし、MuJoCo 4.1.0、Pyth
 
 ### 4.3 05_gpu_parallel（GPU）
 
-1. `ai` 環境に `mujoco-mjx[warp]` と `playground` を入れる。先に `pip install --dry-run` で、jax の CUDA 版が持ち込む nvidia-* のライブラリが torch（cu128）と衝突しないかを確かめる。CUDA ドライバと GPU の型番を README に記録する
+1. `mujoco-mjx[warp]` と `playground` を入れる。PyTorch の CUDA 版と同じ環境に入れる場合は、先に `pip install --dry-run` で、jax の CUDA 版が持ち込む nvidia-* のライブラリが torch と衝突しないかを確かめる。CUDA ドライバと GPU の型番を README に記録する
 2. MJX-JAX（`impl='jax'`）と MJX-Warp（`impl='warp'`）で同じモデルを `jax.vmap` / `jax.jit` により並列化する。Warp では `make_data` に `naconmax` と `njmax` が必要である
 3. MuJoCo Warp を直接使う方法との違いを整理する
 4. 04 章の `03_throughput.py` と同じモデル（`cartpole.xml`, `box_pile.xml`）で、並列数を変えて CPU（`mujoco.batch`）との速度を比較し、損益分岐点を示す
@@ -97,9 +97,9 @@ MuJoCo Studio、`mujoco.sysid`、`mujoco.minimize`、USD エクスポートを�
 - brax 0.14.2 の PPO は、jax 0.12.1 で削除された `jax.device_put_replicated` を呼ぶ。site-packages は変えず、学習スクリプトの中で `playground_cartpole.ensure_brax_jax_compat()`（`Mesh` + `NamedSharding` による代替）を当てている。brax を更新したら、この代替が不要になっていないか確かめる。
 - Playground の `go1_mjx.xml` は `iterations="1"` なので、MJX-Warp が毎ステップ未収束の警告を出す（ログが 90 MB を超えた）。`opt._impl.warn_overflow = 0` で止める（`06_rl/09_go1_playground.py`）。
 - GPU 上の学習は同じシードでも実行ごとにわずかに変わる。06 章の cartpole（1,024 環境、$3 \times 10^6$ ステップ）では、学習時間と成功率は再現したが、最終リターンは 190.1 と 165.9 になった。
-- `mujoco.sysid` は 4.1.0 に同梱されているが、追加の依存（`mujoco[sysid]`）がない `ai` では `import mujoco.sysid` の名前空間が空になる。07 章で使う前に、依存を dry-run で確かめる。
+- `mujoco.sysid` は 4.1.0 に同梱されているが、追加の依存（`mujoco[sysid]`）がない環境では `import mujoco.sysid` の名前空間が空になる。07 章で使う前に、依存を dry-run で確かめる。
 - Playground は初回の `registry.load` で mujoco_menagerie を site-packages の下に clone する（ネットワークが必要）。
-- `mujoco.sysid` と `mujoco.usd` の依存は、2026-12-13 に `ai` へ `pip install "mujoco[sysid,usd]==4.1.0"` で入れた（追加のみ）。`mujoco.usd` は名前空間パッケージなので、`from mujoco.usd import exporter` のようにサブモジュールを import する。
+- `mujoco.sysid` と `mujoco.usd` の依存は `pip install "mujoco[sysid,usd]==4.1.0"`（`ecosystem` の extras）で入る。`mujoco.usd` は名前空間パッケージなので、`from mujoco.usd import exporter` のようにサブモジュールを import する。
 - `mujoco_menagerie` パッケージ（2026.11.2）はモデルを `~/.cache/mujoco_menagerie` にダウンロードする。初回はネットワークが必要なので、07 章の `01`〜`03` は `run_cpu_samples.sh` に入れていない。
 - `MjSpec` の `joint.damping` は 3 要素の配列である（`j.damping[0] = ...`）。
 - `mju_subQuat(qa, qb)` の結果は `qb` の座標系で表される。世界座標系のヤコビアン（`mj_jacSite`）と組み合わせる姿勢誤差には、$q_{\mathrm{cur}} q_{\mathrm{tgt}}^{-1}$ を `mju_quat2Vel` で変換したものを使う。

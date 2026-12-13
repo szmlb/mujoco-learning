@@ -1,7 +1,7 @@
 """Generate GIFs for chapter 06_rl in media/06_rl/.
 
 Run from the repository root:
-    XLA_PYTHON_CLIENT_PREALLOCATE=false MUJOCO_GL=egl conda run --no-capture-output -n ai python 06_rl/make_gifs.py
+    XLA_PYTHON_CLIENT_PREALLOCATE=false MUJOCO_GL=egl python 06_rl/make_gifs.py
 """
 
 import os

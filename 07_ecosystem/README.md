@@ -7,7 +7,7 @@
 実行環境とバージョンは次のとおりである。
 
 - **CPU**：Intel Core i7-14700F（20 コア 28 スレッド）
-- **Python / MuJoCo**：Python 3.12（conda `ai` 環境）、`mujoco 4.1.0`、`mujoco-studio 4.1.0`、`mujoco-studio-wasm 4.1.0`
+- **Python / MuJoCo**：Python 3.12、`mujoco 4.1.0`、`mujoco-studio 4.1.0`、`mujoco-studio-wasm 4.1.0`
 - **周辺パッケージ**：`mujoco-menagerie 2026.11.2`、`mujoco-usd 4.1.0`、`usd-core 25.11`（`pxr.Usd` `(0, 25, 11)`）、`newton-usd-schemas 0.9.0`、`numpy 2.2.6`、`scipy 1.18.0`、`matplotlib 3.10.8`、`plotly 7.2.0`、`tabulate 0.10.0`
 - **描画バックエンド**：`MUJOCO_GL=egl`（オフスクリーン画像・GIF 生成時）
 
@@ -225,7 +225,7 @@ MuJoCo 4.1.0 の `mujoco.usd` 名前空間には役割の異なる 2 つのレ�
 
 ## 6. MuJoCo Studio（`06_studio.md`・`06_studio_plugin.py`）
 
-MuJoCo 4.0.0 で分離された `mujoco-studio 4.1.0` は、従来の C++ `simulate` に代わるプラグイン指向の GUI / Web ビューアである。ローカルでの起動だけでなく、`--gfx web` と同梱の `mujoco-studio-wasm 4.1.0`（Emscripten 製ブラウザクライアント）により、ヘッドレスの Linux ワークステーションから SSH / Tailscale 越しにブラウザで操作できる。また `--hot_reload plugins,model` でモデルや Python `SimPlugin` / `ViewerPlugin` を再起動なしで反映できる。
+MuJoCo 4.0.0 で分離された `mujoco-studio 4.1.0` は、従来の C++ `simulate` に代わるプラグイン指向の GUI / Web ビューアである。ローカルでの起動だけでなく、`--gfx web` と同梱の `mujoco-studio-wasm 4.1.0`（Emscripten 製ブラウザクライアント）により、ヘッドレスの Linux ワークステーションから SSH や VPN 越しにブラウザで操作できる。また `--hot_reload plugins,model` でモデルや Python `SimPlugin` / `ViewerPlugin` を再起動なしで反映できる。
 
 詳しい起動手順、セキュリティ上の注意（`--private` + SSH トンネル）、ホットリロード仕様、およびヘッドレスでの HTTP 200 疎通確認結果は [`06_studio.md`](06_studio.md) と最小プラグイン例 [`06_studio_plugin.py`](06_studio_plugin.py) にまとめている。
 

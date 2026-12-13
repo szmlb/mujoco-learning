@@ -6,8 +6,8 @@ Hyperparameters start from Playground's dm_control_suite CartpoleSwingup
 Brax PPO config, adapted to the 250-step swing-up task.
 
 Run from the repository root:
-    conda run --no-capture-output -n ai python 06_rl/06_train_ppo_gpu.py
-    conda run --no-capture-output -n ai python 06_rl/06_train_ppo_gpu.py --num-timesteps 20000000
+    python 06_rl/06_train_ppo_gpu.py
+    python 06_rl/06_train_ppo_gpu.py --num-timesteps 20000000
 """
 
 import os

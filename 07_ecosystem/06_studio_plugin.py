@@ -1,7 +1,7 @@
 """Minimal MuJoCo Studio SimPlugin applying PD + gravity compensation to arm3.xml.
 
-Usage (web viewer over SSH / Tailscale):
-    conda run --no-capture-output -n ai mujoco-studio \\
+Usage (web viewer, e.g. over SSH or a VPN):
+    mujoco-studio \\
         --gfx web --port 8080 --hot_reload plugins,model \\
         --plugins 07_ecosystem/06_studio_plugin.py models/arm3.xml
 

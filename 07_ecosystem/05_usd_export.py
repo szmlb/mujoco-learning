@@ -6,7 +6,7 @@ stage with pxr.Usd.Stage.Open, prints prim counts and time codes, and verifies
 that USD Xform transforms match recorded mjData.xpos / mjData.xquat.
 
 Run from the repository root:
-    conda run --no-capture-output -n ai python 07_ecosystem/05_usd_export.py
+    python 07_ecosystem/05_usd_export.py
 """
 
 from __future__ import annotations

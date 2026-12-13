@@ -20,5 +20,19 @@ rl = [
 gpu = [
     "mujoco-mjx[warp]>=4.1.0",
     "playground",
+    "jax[cuda12]",
+]
+# Chapter 07 (Menagerie, sysid, USD export).
+ecosystem = [
+    "mujoco[sysid,usd]>=4.1.0",
+    "mujoco-menagerie",
 ]
 
+# The repository is a set of scripts, not a library: `pip install -e .` installs
+# the dependencies only.
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = []

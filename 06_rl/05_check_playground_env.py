@@ -7,7 +7,7 @@
    reporting JIT time and steady-state throughput separately.
 
 Run from the repository root:
-    conda run --no-capture-output -n ai python 06_rl/05_check_playground_env.py
+    python 06_rl/05_check_playground_env.py
 """
 
 import os

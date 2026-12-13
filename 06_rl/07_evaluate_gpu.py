@@ -9,7 +9,7 @@ Loads outputs/06_ppo_gpu_params, evaluates deterministic swing-up success rate
 Saves the trajectory comparison plot to outputs/06_eval_gpu_angles.png.
 
 Run from the repository root:
-    conda run --no-capture-output -n ai python 06_rl/07_evaluate_gpu.py
+    python 06_rl/07_evaluate_gpu.py
 """
 
 import os

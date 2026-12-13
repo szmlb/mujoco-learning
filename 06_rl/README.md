@@ -3,7 +3,7 @@
 本章の前半（CPU）では、`mujoco.batch` でベクトル化した環境を自作し、PyTorch で最小構成の PPO を実装して、台車と振り子の振り上げを学習する。後半（GPU）では MuJoCo Playground と Brax PPO による大規模並列学習、計算時間の内訳、Unitree Go1 の歩行学習、および sim-to-real の論点を扱う。
 
 ```bash
-conda activate ai                                        # gymnasium and torch are in ai
+pip install -e ".[rl]"                          # gymnasium and torch (see 00_setup)
 python 06_rl/01_check_envs.py                    # environment sanity checks
 python 06_rl/02_train_ppo.py                     # about 43 s on i7-14700F (70 s on 4 CPUs)
 MUJOCO_GL=osmesa python 06_rl/03_evaluate.py     # success rate, plots, GIF
@@ -133,7 +133,7 @@ $$
 
 前半では 1 つの CPU プロセス上で `mujoco.batch` と PyTorch を組み合わせた。後半では、**MuJoCo Playground**（`mujoco_playground` 0.2.0）で環境を純粋関数型として定義し、**Brax**（0.14.2）の PPO によってシミュレーションと方策更新を単一 GPU 上で融合実行する。
 
-以下の数値・図はすべてローカルワークステーション（CPU: Intel Core i7-14700F 20 コア 28 スレッド、GPU: NVIDIA GeForce RTX 5070 12 GB、MuJoCo / `mujoco-mjx` 4.1.0、JAX 0.12.1、Warp 1.19.0）での実測結果である。なお、JAX 0.12.1 で削除された `jax.device_put_replicated` を Brax 0.14.2 が呼び出すため、各 GPU 学習スクリプトでは `playground_cartpole.ensure_brax_jax_compat()` により `jax.sharding.Mesh` / `NamedSharding` ベースのポリフィルをプロセス内でのみ当てている。また、JAX と Warp の VRAM 競合を避けるため `XLA_PYTHON_CLIENT_PREALLOCATE=false` を `jax` のインポート前に設定している。
+以下の数値・図はすべて次の環境（CPU: Intel Core i7-14700F 20 コア 28 スレッド、GPU: NVIDIA GeForce RTX 5070 12 GB、MuJoCo / `mujoco-mjx` 4.1.0、JAX 0.12.1、Warp 1.19.0）での実測結果である。なお、JAX 0.12.1 で削除された `jax.device_put_replicated` を Brax 0.14.2 が呼び出すため、各 GPU 学習スクリプトでは `playground_cartpole.ensure_brax_jax_compat()` により `jax.sharding.Mesh` / `NamedSharding` ベースのポリフィルをプロセス内でのみ当てている。また、JAX と Warp の VRAM 競合を避けるため `XLA_PYTHON_CLIENT_PREALLOCATE=false` を `jax` のインポート前に設定している。
 
 ### 7.1 Playground 環境の定義（`playground_cartpole.py`）
 
@@ -200,7 +200,7 @@ GPU 上の学習は、同じシードでも実行ごとに結果がわずかに�
 
 ### 7.4 CPU 版と GPU 版の比較・方策の転移検証（`07_evaluate_gpu.py`）
 
-同じローカルワークステーション上での CPU 版（前半）と GPU 版（後半）の比較は次のとおりである。
+同じ環境での CPU 版（前半）と GPU 版（後半）の比較は次のとおりである。
 
 | 実装 | 環境・並列数 | ステップ数 | 学習時間（JIT 除く） | 評価リターン | 成功率（64 試行） |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -262,7 +262,7 @@ MuJoCo Menagerie の四脚ロボット Unitree Go1 を用いた Playground の�
 1. **ドメインランダム化（Domain Randomization）**：`Go1JoystickFlatTerrain` が呼び出す `go1.randomize.domain_randomize(model, rng)` は、`jax.vmap` で並列環境ごとに `geom_friction`（床摩擦 $\mathcal{U}(0.4, 1.0)$）、`dof_frictionloss`（$\times \mathcal{U}(0.9, 1.1)$）、`dof_armature`（$\times \mathcal{U}(1.0, 1.05)$）、胴体質量・全リンク質量、重心オフセット `body_ipos`、初期関節角 `qpos0` を揺らす `mjx.Model` バッチと `in_axes` を返す。`BraxDomainRandomizationVmapWrapper` がこれを `vmap` 軸に差し替えるため、GPU 並列を保ったまま物理パラメータの分布に対してロバストな方策を学習できる。
 2. **観測ノイズと非対称 Actor-Critic**：実機の IMU・関節エンコーダにはノイズが乗る。`Go1JoystickFlatTerrain` は方策側の観測 `state` にジャイロ・重力方向・関節角・関節速度・並進速度のノイズ（`noise_config`）を加える一方、学習時のみ使う価値関数側 `privileged_state` にはノイズなしの真値、足先接地状態、足先速度、外乱印加フラグなど 123 次元の特権情報を渡している。
 3. **行動遅延とアクチュエータ動特性**：実機では通信・制御周期・低レイヤ PD 制御による 1〜2 ステップ程度の遅延やトルク飽和が存在する。学習環境では前回行動 `last_act` や前々回行動 `last_last_act` を観測・行動変化率ペナルティ（`action_rate`）に含めたり、ランダムな遅延バッファや外乱力（`pert_config`）を導入したりして急激な指令変化を抑える。
-4. **システム同定（`mujoco.sysid`）**：ランダム化の幅を闇雲に広げると保守的で性能の低い方策になりやすいため、実機ログから物理パラメータを同定してモデルとの乖離を縮めることも重要である。MuJoCo 4.1.0 には `mujoco.sysid` サブパッケージ（`optimize`, `Parameter`, `ParameterDict`, `model_residual`, `sysid_rollout`, `apply_delay` など）が同梱されているが、オプショナル依存（`mujoco[sysid]`）の位置付けであり、現行の `ai` 環境（`colorama` 等の追加依存なし）で `python -c "import mujoco.sysid"` を確認したところ、`__init__.py` 内の `try ... except ModuleNotFoundError` により名前空間は空であった（実利用時は `mujoco[sysid]` の追加導入が必要になる）。
+4. **システム同定（`mujoco.sysid`）**：ランダム化の幅を闇雲に広げると保守的で性能の低い方策になりやすいため、実機ログから物理パラメータを同定してモデルとの乖離を縮めることも重要である。MuJoCo 4.1.0 には `mujoco.sysid` サブパッケージ（`optimize`, `Parameter`, `ParameterDict`, `model_residual`, `sysid_rollout`, `apply_delay` など）が同梱されているが、オプショナル依存（`mujoco[sysid]`）の位置付けであり、追加依存（`colorama` など）のない環境で `python -c "import mujoco.sysid"` を確認したところ、`__init__.py` 内の `try ... except ModuleNotFoundError` により名前空間は空であった（実利用時は `mujoco[sysid]` の追加導入が必要になる）。
 
 ---
 

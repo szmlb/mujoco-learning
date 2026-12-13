@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export XLA_PYTHON_CLIENT_PREALLOCATE="${XLA_PYTHON_CLIENT_PREALLOCATE:-false}"
 export MUJOCO_GL="${MUJOCO_GL:-egl}"
-PYTHON="${PYTHON:-conda run --no-capture-output -n ai python}"
+PYTHON="${PYTHON:-python}"
 
 QUICK="${QUICK:-1}"
 if [[ "${1:-}" == "--quick" ]]; then

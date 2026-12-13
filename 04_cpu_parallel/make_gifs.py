@@ -1,7 +1,7 @@
 """Generate GIFs for chapter 04_cpu_parallel in media/04_cpu_parallel/.
 
 Run from the repository root:
-    MUJOCO_GL=egl conda run --no-capture-output -n ai python 04_cpu_parallel/make_gifs.py
+    MUJOCO_GL=egl python 04_cpu_parallel/make_gifs.py
 """
 
 import importlib

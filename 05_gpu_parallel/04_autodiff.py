@@ -7,7 +7,7 @@ Verifies jax.grad against central finite differences and demonstrates why
 impl='warp' cannot be differentiated with jax.grad.
 
 Run from the repository root:
-    conda run -n ai python 05_gpu_parallel/04_autodiff.py
+    python 05_gpu_parallel/04_autodiff.py
 """
 
 import os

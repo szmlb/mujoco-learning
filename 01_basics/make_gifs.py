@@ -1,7 +1,7 @@
 """Generate GIFs for chapter 01_basics in media/01_basics/.
 
 Run from the repository root:
-    MUJOCO_GL=egl conda run --no-capture-output -n ai python 01_basics/make_gifs.py
+    MUJOCO_GL=egl python 01_basics/make_gifs.py
 """
 
 import importlib

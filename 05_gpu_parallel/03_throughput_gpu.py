@@ -7,7 +7,7 @@ checks contact overflow on box_pile.xml, and saves a CSV and log-log plot to
 outputs/05_gpu_parallel/.
 
 Run from the repository root:
-    conda run -n ai python 05_gpu_parallel/03_throughput_gpu.py
+    python 05_gpu_parallel/03_throughput_gpu.py
 """
 
 import os

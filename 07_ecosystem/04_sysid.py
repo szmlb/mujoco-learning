@@ -14,7 +14,7 @@ Outputs (saved to files only, no interactive windows):
     - outputs/07_sysid_report.html      : mujoco.sysid HTML report.
 
 Run from the repository root:
-    conda run --no-capture-output -n ai python 07_ecosystem/04_sysid.py
+    python 07_ecosystem/04_sysid.py
 """
 
 from __future__ import annotations

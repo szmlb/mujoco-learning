@@ -10,7 +10,7 @@ $$
 
 主に使うモデルは、新たに追加した平面 3 リンクアーム [`models/arm3.xml`](../models/arm3.xml) である。$x$-$z$ 平面内で動き、関節軸はすべて $+y$、重力は $-z$ 向きである。各関節にトルク入力の `motor`（`gear="1"`、入力制限なし）と粘性 $b = 0.05$ の関節ダンパを持つ。刻み幅は $\Delta t = 1\,\mathrm{ms}$、積分器は `implicitfast` である。
 
-数値はすべて、Intel Core i7-14700F、MuJoCo 4.1.0、Python 3.12（conda の `ai` 環境）で実行した結果である。
+数値はすべて、Intel Core i7-14700F、MuJoCo 4.1.0、Python 3.12で実行した結果である。
 
 ## 1. 制御則に使う `mjData` の値はいつの状態か
 

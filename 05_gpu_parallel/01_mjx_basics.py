@@ -4,7 +4,7 @@ Demonstrates put_model, make_data, put_data, get_data, the immutable PyTree
 (.replace) style, and compares batched rollouts on GPU against CPU mj_step.
 
 Run from the repository root:
-    conda run -n ai python 05_gpu_parallel/01_mjx_basics.py
+    python 05_gpu_parallel/01_mjx_basics.py
 """
 
 import os

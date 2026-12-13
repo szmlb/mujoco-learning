@@ -9,3 +9,4 @@ outputs/
 !media/**
 uv.lock.bak
 MUJOCO_LOG.TXT
+CLAUDE.local.md

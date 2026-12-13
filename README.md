@@ -53,7 +53,7 @@ MuJoCo で多数のシミュレーションを同時に動かす手段は、現�
 ## 使い方
 
 ```bash
-conda activate ai             # see 00_setup
+pip install -e .              # dependencies only; extras: .[rl], .[gpu], .[ecosystem] (see 00_setup)
 python 01_basics/01_model_and_data.py
 bash scripts/run_cpu_samples.sh   # run every CPU sample as a smoke test
 bash scripts/run_gpu_samples.sh   # run every GPU sample (05_gpu_parallel)
@@ -61,6 +61,44 @@ bash scripts/make_gifs.sh         # regenerate simulation GIFs in media/
 ```
 
 出力画像は `outputs/` に保存され（git 管理外）、README に埋め込む GIF と図は `media/` に保存される（git 管理対象）。
+
+## AI エージェントに質問しながら学ぶ
+
+本レポジトリをクローンしたディレクトリで Claude Code などの AI コーディングエージェントを起動すると、解説とコードを読ませながら質問できる。エージェント向けの案内は [AGENTS.md](AGENTS.md) にまとめており、Claude Code は [CLAUDE.md](CLAUDE.md) 経由でこれを読む。回答はレポジトリ内の README とコードを根拠にし、該当箇所を `ファイル:行` で示すよう指示している。
+
+```bash
+git clone https://github.com/szmlb/mujoco-learning.git
+cd mujoco-learning
+claude                      # Claude Code を起動
+```
+
+Claude Code では、次のスキル（[.claude/skills/](.claude/skills/)）をスラッシュコマンドとして使える。
+
+| コマンド | 内容 | 例 |
+| --- | --- | --- |
+| `/check-env` | 今の Python 環境でどの章が動くかを調べ、足りないパッケージを示す | `/check-env` |
+| `/explain-sample` | サンプルの目的、実行方法、コードと数式の対応、使っている API、次に試すことを説明する | `/explain-sample 03_control/02_computed_torque.py` |
+| `/experiment` | パラメータを変えた版を `outputs/experiments/` で実行し、元の結果と比べて理論で説明する | `/experiment 01_basics/02_integrators_and_energy.py の時間刻みを 10 倍にする` |
+| `/quiz` | 章の内容から問題を出し、答えに解説を返す | `/quiz 02_dynamics` |
+
+スキルを使わずに、普通に質問してもよい。例えば次のような質問である。
+
+- 「04 章の `mujoco.batch` と `mujoco.rollout` は何が違うか」
+- 「`03_operational_space.py` の零空間制御は README のどの式に対応するか」
+- 「自分の CPU で 04 章のスループット計測を回して、README の数値と比べたい」
+
+README の数値は作者の環境（Intel Core i7-14700F、NVIDIA GeForce RTX 5070）での実測値である。計算時間は環境によって変わるが、誤差や成功率などはおおむね再現するはずである。
+
+## 作成について
+
+本レポジトリの解説とサンプルコードは、作者が方針と章の構成を決め、AI コーディングエージェントと分担して作成した。
+
+| ツール | 主なモデル | 担当 |
+| --- | --- | --- |
+| [Claude Code](https://claude.com/claude-code)（Anthropic） | Claude Opus 5.5 | 全体の設計と章構成、00〜04 章と 06 章前半の執筆と実装、他の章の作業指示の作成と検証 |
+| [Antigravity](https://antigravity.google/)（Google） | Gemini 4 Hydrogen (High) | 05 章、06 章後半、07 章のサンプルと README の初稿、各章の GIF |
+
+Antigravity に任せた章も、Claude Code がすべてのサンプルを再実行し、README の数値と照合してから取り込んだ。README に載せる数値は、実際に実行した結果だけを書いている。誤りに気づいた場合は issue で知らせてほしい。
 
 ## 表記
 

@@ -1,6 +1,6 @@
 """Train PPO on the mujoco.batch cart-pole swing-up, on the CPU.
 
-Run from the repository root in the `ai` conda env (gymnasium, torch):
+Run from the repository root (requires the `rl` extras: gymnasium, torch):
     python 06_rl/02_train_ppo.py [--total-env-steps 3000000] [--num-envs 64]
 The policy is saved to outputs/06_ppo_cartpole.pt and the learning curve to
 outputs/06_learning_curve.png. With --mass-scale 2.0 the pole mass is

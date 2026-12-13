@@ -8,7 +8,7 @@ For num_envs in [256, 1024, 4096] at ~3e6 env steps (same budget as CPU first ha
   (c) full_ppo: full Brax PPO training excluding JIT compilation.
 
 Run from the repository root:
-    conda run --no-capture-output -n ai python 06_rl/08_time_breakdown_gpu.py
+    python 06_rl/08_time_breakdown_gpu.py
 """
 
 import os

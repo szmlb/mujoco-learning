@@ -10,7 +10,7 @@ Demonstrates:
     (d) Exporting XML with spec.to_xml() to outputs/ and rendering a PNG still.
 
 Run from the repository root:
-    MUJOCO_GL=egl conda run --no-capture-output -n ai python 07_ecosystem/02_mjspec.py
+    MUJOCO_GL=egl python 07_ecosystem/02_mjspec.py
 """
 
 from __future__ import annotations

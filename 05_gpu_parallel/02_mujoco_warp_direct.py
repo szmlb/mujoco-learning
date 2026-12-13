@@ -5,7 +5,7 @@ nworld, optional CUDA graph capture via wp.ScopedCapture) with MJX's
 functional PyTree wrapper (impl='warp', jax.vmap + jax.lax.scan).
 
 Run from the repository root:
-    conda run -n ai python 05_gpu_parallel/02_mujoco_warp_direct.py
+    python 05_gpu_parallel/02_mujoco_warp_direct.py
 """
 
 import os

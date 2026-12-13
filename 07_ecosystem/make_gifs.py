@@ -9,7 +9,7 @@ Produces:
       the ground-truth tip position.
 
 Run from the repository root:
-    MUJOCO_GL=egl conda run --no-capture-output -n ai python 07_ecosystem/make_gifs.py
+    MUJOCO_GL=egl python 07_ecosystem/make_gifs.py
 """
 
 from __future__ import annotations
