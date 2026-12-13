@@ -32,7 +32,7 @@ MuJoCo とその周辺ツールを、解説とサンプルコードで深く理�
 | 04_cpu_parallel | 完了 | `mujoco.batch` の基本、決定性、スループット、ドメインランダム化、予測サンプリング |
 | 05_gpu_parallel | 完了 | MJX（JAX / Warp）と MuJoCo Warp 直接 API、`mujoco.batch` との速度比較・損益分岐点、MJX-JAX 自動微分。2026-12-13 に RTX 5070 で全サンプルの実行を確認 |
 | 06_rl（前半、CPU） | 完了 | batch 環境、PyTorch の PPO、評価、頑健性 |
-| 06_rl（後半、GPU） | 未着手 | MuJoCo Playground。NVIDIA GPU が必要 |
+| 06_rl（後半、GPU） | 完了 | Playground の振り上げ環境（CPU 版と照合）、Brax PPO と並列数の掃引、CPU 環境への方策の転移、計算時間の内訳、Go1JoystickFlatTerrain（$2 \times 10^8$ ステップ）、sim-to-real の論点。2026-12-13 に RTX 5070 で実行を確認 |
 | 07_ecosystem | 未着手 | README に予定のみ |
 
 CPU の章は、クラウド環境（4 コア、GPU なし、MuJoCo 4.1.0、Python 3.12）で全サンプルの実行を確認済みである。
@@ -93,6 +93,12 @@ MuJoCo Studio、`mujoco.sysid`、`mujoco.minimize`、USD エクスポートを�
 - JAX（XLA の BFC アロケータ）と Warp は、OOM の後も同じプロセス内で GPU メモリを確保したままになる。並列数を増やす掃引で OOM を起こしうる計測は、（モデル, impl）ごとに子プロセスで実行する（`05_gpu_parallel/03_throughput_gpu.py` の `--worker`）。
 - JAX と Warp を同一プロセスで併用する際は、`jax` のインポート前に `XLA_PYTHON_CLIENT_PREALLOCATE=false` を設定しないと、XLA が VRAM の大半を事前確保して Warp 側が OOM になりやすい。
 - MJX-JAX のリバースモード自動微分（`jax.grad`）は、`solver.solve` 内の `jax.lax.while_loop` を微分できないため、関節可動域や接触を含むモデル（`m.opt.iterations > 1`）では `ValueError` になる。MJX-Warp も JAX FFI 境界に JVP/VJP が未定義のため `jax.grad` 不可である。
+
+- brax 0.14.2 の PPO は、jax 0.12.1 で削除された `jax.device_put_replicated` を呼ぶ。site-packages は変えず、学習スクリプトの中で `playground_cartpole.ensure_brax_jax_compat()`（`Mesh` + `NamedSharding` による代替）を当てている。brax を更新したら、この代替が不要になっていないか確かめる。
+- Playground の `go1_mjx.xml` は `iterations="1"` なので、MJX-Warp が毎ステップ未収束の警告を出す（ログが 90 MB を超えた）。`opt._impl.warn_overflow = 0` で止める（`06_rl/09_go1_playground.py`）。
+- GPU 上の学習は同じシードでも実行ごとにわずかに変わる。06 章の cartpole（1,024 環境、$3 \times 10^6$ ステップ）では、学習時間と成功率は再現したが、最終リターンは 190.1 と 165.9 になった。
+- `mujoco.sysid` は 4.1.0 に同梱されているが、追加の依存（`mujoco[sysid]`）がない `ai` では `import mujoco.sysid` の名前空間が空になる。07 章で使う前に、依存を dry-run で確かめる。
+- Playground は初回の `registry.load` で mujoco_menagerie を site-packages の下に clone する（ネットワークが必要）。
 
 ## 6. 作業手順
 
